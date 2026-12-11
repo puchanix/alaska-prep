@@ -272,6 +272,36 @@
   .toast.on{opacity:1; transform:translate(-50%, 0);}
   .empty{text-align:center; color:var(--dim); padding:40px 20px; font-size:15px; line-height:1.6;}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+  /* back */
+  .tab{letter-spacing:.02em;}
+  details.bk{background:var(--slab); border:1px solid var(--line); border-radius:16px; margin-top:10px;}
+  details.bk summary{list-style:none; display:flex; align-items:center; justify-content:space-between; min-height:54px; padding:0 16px; font-family:var(--display); font-weight:700; font-size:21px; letter-spacing:.03em; text-transform:uppercase; cursor:pointer;}
+  details.bk summary::-webkit-details-marker{display:none;}
+  details.bk summary::after{content:"+"; color:var(--dim); font-size:24px;} details.bk[open] summary::after{content:"\2212";}
+  .bkbody{padding:0 16px 14px; font-size:15px; line-height:1.55;} .bkbody p{margin:0 0 10px;} .bkbody ul{margin:0 0 10px; padding-left:18px;} .bkbody li{margin-bottom:7px;}
+  .bkex, .bklv, .bkact{padding:11px 0; border-top:1px solid var(--line);} .bkex:first-of-type{border-top:none;}
+  .bkexh, .bklvh{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .bklvn{font-family:var(--display); font-weight:700; font-size:22px; letter-spacing:.03em;}
+  .bkact b{font-weight:600; margin-right:8px;}
+  .sev{font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; border:1px solid currentColor; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+  .sev.hi{color:var(--danger);} .sev.mod{color:var(--signal);} .sev.mild{color:var(--work);}
+  .bkscale{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:10px;}
+  .bkscale button{min-height:46px; border-radius:10px; border:1px solid var(--line); background:var(--slab2); font-family:var(--display); font-size:20px; font-weight:600;}
+  .bkscale button.on{background:var(--paper); color:var(--ink); border-color:var(--paper);}
+  .ghost.warn2{background:var(--danger); border-color:var(--danger); color:#12181F;}
+  .bkstrip{display:grid; grid-template-columns:repeat(14,1fr); gap:3px; margin-top:14px;}
+  .bkd{text-align:center;} .bkbar{height:54px; background:var(--slab2); border-radius:5px; display:flex; align-items:flex-end; overflow:hidden;}
+  .bkbar i{display:block; width:100%; border-radius:5px;} .bkbar i.g{background:var(--work);} .bkbar i.y{background:var(--signal);} .bkbar i.r{background:var(--danger);}
+  .bkdot{height:14px; color:var(--danger); font-size:16px; line-height:14px;} .bkwd{font-size:10px; color:var(--dim);} .bkd.now .bkwd{color:var(--paper); font-weight:600;}
+  .fig{width:100%; height:auto; display:block; margin:4px 0 6px;}
+  .fig .f-bone{fill:#2A374D; stroke:#8496AE; stroke-width:.8;} .fig .f-fluid{fill:#12253A; stroke:#3B5F86; stroke-width:.6;}
+  .fig .f-disc{fill:#2E5F82; stroke:#8FB8FF; stroke-width:.8;} .fig .f-bulge{fill:#6A3A1A; stroke:#F0A040; stroke-width:.8;} .fig .f-bulge2{fill:#5A4414; stroke:#F5C518; stroke-width:.8;}
+  .fig .f-facet{fill:#4A4232; stroke:#B9A47A; stroke-width:.8;} .fig .f-facet.hot{fill:#6A5A2A; stroke:#F5C518;}
+  .fig .f-cauda{stroke:#C9A43A; stroke-width:1.2; fill:none; opacity:.7;} .fig .f-nerve{stroke:#E8C54A; stroke-width:2.2; fill:none; stroke-linecap:round;}
+  .fig .f-l5{stroke:#F0A040; stroke-width:2.2; fill:none; stroke-linecap:round;} .fig .f-hurt{stroke:#FF5C4D; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .fig .f-halo{fill:none; stroke:#FF5C4D; stroke-width:1.2; stroke-dasharray:3 2;} .fig .f-lead{stroke:#5A6A82; stroke-width:.7; stroke-dasharray:3 3;}
+  .fig .f-t{fill:var(--paper); font-family:var(--display); font-weight:700; font-size:17px; letter-spacing:.03em;} .fig .f-t.hot{fill:#FF7A6B;}
+  .fig .f-s{fill:var(--dim); font-family:var(--body); font-size:12px;}
 </style>
 </head>
 <body>
@@ -950,7 +980,8 @@
     plan:  '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
     log:   '<svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>',
     progress: '<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V6M19 20v-10"/></svg>',
-    data:  '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 16v3h14v-3"/></svg>'
+    data:  '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 16v3h14v-3"/></svg>',
+    back:  '<svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="3.6" rx="1.4"/><rect x="8.5" y="7.6" width="7" height="3.6" rx="1.4"/><rect x="8" y="12.7" width="8" height="3.6" rx="1.4"/><path d="M9.5 18h5l-2.5 3.5z"/></svg>'
   };
 
   /* ================= views: shared ================= */
@@ -1960,8 +1991,169 @@
         'Persistent storage: ' + (persisted === null ? "unknown" : persisted ? "granted" : "not granted") + '.</div>';
   }
 
+  /* ================= views: back ================= */
+  function BK(){
+    if(!D.back || typeof D.back !== "object") D.back = { days: {} };
+    if(!D.back.days || typeof D.back.days !== "object") D.back.days = {};
+    return D.back;
+  }
+  function bkSec(id, title, body, defOpen){
+    if(!S.bkOpen) S.bkOpen = {};
+    const open = id in S.bkOpen ? S.bkOpen[id] : !!defOpen;
+    return '<details class="bk" data-bk="' + id + '"' + (open ? " open" : "") + '><summary>' + title + '</summary><div class="bkbody">' + body + '</div></details>';
+  }
+  function bkEx(name, dose, how){
+    return '<div class="bkex"><div class="bkexh"><span class="rowname">' + name + '</span><span class="tag t-work">' + dose + '</span></div><div class="cue">' + how + '</div></div>';
+  }
+  function bkLevel(lv, sev, cls, txt){
+    return '<div class="bklv"><div class="bklvh"><span class="bklvn">' + lv + '</span><span class="sev ' + cls + '">' + sev + '</span></div><div class="cue">' + txt + '</div></div>';
+  }
+
+  function backFigure(){
+    const body = (y0, y1) => { const m = (y0 + y1) / 2; return 'M46 ' + y0 + 'L114 ' + y0 + 'Q120 ' + y0 + ' 120 ' + (y0 + 6) + 'Q116 ' + m + ' 120 ' + (y1 - 6) + 'Q120 ' + y1 + ' 114 ' + y1 + 'L46 ' + y1 + 'Q40 ' + y1 + ' 40 ' + (y1 - 6) + 'Q45 ' + m + ' 40 ' + (y0 + 6) + 'Q40 ' + y0 + ' 46 ' + y0 + 'Z'; };
+    const disc = (yt, yb, bx, cls) => '<path class="' + cls + '" d="M42 ' + yt + 'L118 ' + yt + 'Q' + bx + ' ' + (yt + yb) / 2 + ' 118 ' + yb + 'L42 ' + yb + 'Q34 ' + (yt + yb) / 2 + ' 42 ' + yt + 'Z"/>';
+    const post = y0 => '<path class="f-bone" d="M154 ' + (y0 + 2) + 'L180 ' + y0 + 'L226 ' + (y0 + 8) + 'Q233 ' + (y0 + 20) + ' 226 ' + (y0 + 32) + 'L180 ' + (y0 + 38) + 'L154 ' + (y0 + 40) + 'Z"/>';
+    const tops = [30, 90, 150, 210, 270];
+    const lab = (y, t, s, s2, cls) => '<line class="f-lead" x1="168" y1="' + y + '" x2="238" y2="' + y + '"/>' +
+      '<text class="f-t ' + (cls || "") + '" x="242" y="' + (y - 6) + '">' + t + '</text>' +
+      '<text class="f-s" x="242" y="' + (y + 9) + '">' + s + '</text>' + (s2 ? '<text class="f-s" x="242" y="' + (y + 23) + '">' + s2 + '</text>' : "");
+    return '<svg class="fig" viewBox="0 0 380 450" role="img" aria-label="Side view of the lumbar spine. The disc bulge and thick joints at L2-3 squeeze the right L3 nerve, which runs to the front of the thigh.">' +
+      '<text class="f-s" x="80" y="16" text-anchor="middle">FRONT</text><text class="f-s" x="195" y="16" text-anchor="middle">BACK</text>' +
+      '<rect class="f-fluid" x="121" y="24" width="32" height="362" rx="8"/>' +
+      '<path class="f-cauda" d="M137 24V385M142 24V385M147 24V385"/>' +
+      tops.map(post).join("") +
+      tops.map(y => '<path class="f-bone" d="' + body(y, y + 46) + '"/>').join("") +
+      '<path class="f-bone" d="M42 330L118 330Q124 362 112 396Q90 410 62 400Q46 370 42 330Z"/>' +
+      [["L1",53],["L2",113],["L3",173],["L4",233],["L5",293],["S1",370]].map(([t, y]) => '<text class="f-s" x="30" y="' + (y + 4) + '" text-anchor="end">' + t + '</text>').join("") +
+      disc(76, 90, 128, "f-disc") + disc(136, 150, 148, "f-bulge") + disc(196, 210, 138, "f-bulge2") + disc(256, 270, 142, "f-bulge") + disc(316, 330, 144, "f-bulge") +
+      '<ellipse class="f-facet" cx="160" cy="83" rx="7" ry="9"/><ellipse class="f-facet hot" cx="152" cy="143" rx="11" ry="12"/>' +
+      '<ellipse class="f-facet" cx="157" cy="203" rx="8" ry="10"/><ellipse class="f-facet hot" cx="153" cy="263" rx="11" ry="12"/><ellipse class="f-facet" cx="156" cy="323" rx="9" ry="10"/>' +
+      '<path class="f-nerve" d="M138 64C128 68 118 76 108 88M138 124C128 128 118 136 108 148M138 244C128 248 118 256 108 268"/>' +
+      '<path class="f-l5" d="M138 304C126 310 116 322 104 340"/>' +
+      '<path class="f-hurt" d="M133 24V178C130 184 120 194 104 214C82 244 52 288 24 352"/>' +
+      '<circle class="f-halo" cx="134" cy="143" r="13"/>' +
+      '<text class="f-s" x="12" y="420">Right L3 nerve to</text><text class="f-s" x="12" y="436">front of thigh, groin</text>' +
+      lab(50, "Nerve bundle", "in spinal canal") +
+      lab(143, "L2-3", "squeezes right", "L3 nerve", "hot") +
+      lab(203, "L3-4", "mild-moderate") +
+      lab(263, "L4-5", "severe, L5 nerves", "no symptoms") +
+      lab(323, "L5-S1", "severe side exits", "no symptoms") +
+      '</svg>';
+  }
+
+  function backCheckin(){
+    const bk = BK(), t = todayStr(), d = bk.days[t] || {};
+    let scale = "";
+    for(let n = 0; n <= 10; n++) scale += '<button class="' + (d.lv === n ? "on" : "") + '" data-act="bklv" data-v="' + n + '">' + n + '</button>';
+    let strip = "";
+    for(let i = 13; i >= 0; i--){
+      const day = addDays(t, -i), e = bk.days[day] || {};
+      const h = e.lv == null ? 0 : Math.max(6, e.lv * 10);
+      const tone = e.lv == null ? "" : e.lv >= 7 ? "r" : e.lv >= 4 ? "y" : "g";
+      strip += '<div class="bkd' + (i === 0 ? " now" : "") + '"><div class="bkbar"><i class="' + tone + '" style="height:' + h + '%"></i></div>' +
+        '<div class="bkdot">' + (e.gave ? "&bull;" : "") + '</div><div class="bkwd">' + parseYmd(day).toLocaleDateString(undefined, { weekday: "narrow" }) + '</div></div>';
+    }
+    return '<div class="card"><div class="rowname">Thigh discomfort today</div><div class="cue">0 none, 10 worst. Tap again to clear.</div>' +
+      '<div class="bkscale">' + scale + '</div>' +
+      '<button class="ghost' + (d.gave ? " sel warn2" : "") + '" style="width:100%;margin-top:10px" data-act="bkgave">' + (d.gave ? "Leg gave way today" : "Leg gave way today?") + '</button>' +
+      '<div class="bkstrip">' + strip + '</div>' +
+      '<div class="fine" style="margin-top:8px">Last 14 days. A dot means the leg gave way. Before prednisone you were at 7-8; on Dec 11 you were at 3-4. Watch for a climb as the dose tapers.</div></div>';
+  }
+
+  function backView(){
+    const status =
+      '<div class="note"><b>Working diagnosis:</b> the right L3 nerve is pinched at L2-3 by a disc bulge plus thickened ligament. That nerve serves the front of the thigh, the groin and the quadriceps, which fits both the discomfort and the leg giving way. Hip arthritis may add to it but is probably not the main cause.<div class="fine" style="margin-top:8px">MRI Dec 8, 2026 (SimonMed), read by Lee Hewett, MD. This page is a plain-language summary and plan, not medical advice. Your doctor and PT have the final say.</div></div>';
+
+    const report =
+      bkLevel("L1-2", "minor", "mild", "3 mm bulge, no narrowing.") +
+      bkLevel("L2-3", "the main one", "hi", "5 mm bulge, moderate narrowing of the canal, severe on the right side where the nerve runs down. Compresses the right L3 nerve. Endplate inflammation (Modic 1).") +
+      bkLevel("L3-4", "moderate", "mod", "4 mm bulge leaning right, moderate narrowing on both sides, mild narrowing of the right exit.") +
+      bkLevel("L4-5", "severe, quiet", "hi", "4 mm bulge, severe narrowing on both sides touching both L5 nerves. Endplate inflammation. L5 serves the outer shin and top of the foot, where you have no symptoms.") +
+      bkLevel("L5-S1", "severe, quiet", "hi", "5 mm bulge, severe narrowing of both exits, possibly touching the L5 nerves as they leave. Endplate inflammation. Also no symptoms there.") +
+      '<p class="fine"><b>Also:</b> worn, dried-out discs at every level; mild scoliosis curving left, peaking at L3 (12&deg;); small Schmorl&rsquo;s nodes (dents in the vertebrae, harmless); kidney cysts up to 11 mm, usually harmless, mention them to your primary doctor. Severe-looking findings with no symptoms are common at 60 and especially at old surgery levels. Treatment targets the level that explains the symptoms.</p>';
+
+    const plan =
+      '<ul>' +
+      '<li><b>Prednisone:</b> likely why you dropped from 7-8 to 3-4. It calms nerve inflammation. Symptoms can creep back as the dose tapers.</li>' +
+      '<li><b>Physical therapy:</b> finds the positions that ease the nerve, adds nerve glides, measures right vs left quad strength, checks the hip, and stages your return to sport.</li>' +
+      '<li><b>If it flares:</b> an epidural steroid injection aimed at right L2-3 is the usual next step. It does what the prednisone did, more precisely and for longer.</li>' +
+      '<li><b>EMG:</b> worth considering because of the leg giving way. It shows whether the nerve is irritated or actually losing function.</li>' +
+      '<li><b>Surgery:</b> only if strength is reduced or getting worse, or symptoms won&rsquo;t settle. Usually a limited decompression at L2-3.</li>' +
+      '</ul>' +
+      '<p class="eyebrow" style="margin-top:6px">Questions for the doctor</p><ul>' +
+      '<li>Is my right quad measurably weaker? Do I need an EMG?</li>' +
+      '<li>If symptoms return after the taper, an injection at right L2-3?</li>' +
+      '<li>How much is the hip contributing? Is a numbing test injection worth it?</li>' +
+      '<li>Should I watch for anything from the L4-5 and L5-S1 findings?</li>' +
+      '<li>Is there a flare plan I should carry to Alaska?</li>' +
+      '<li>If surgery ever comes up: why more than the L2-3 level?</li>' +
+      '</ul>';
+
+    const relief =
+      '<p class="fine" style="margin-top:0">2-3 times a day, about 5 minutes. Bending forward opens the narrowed area; these use that.</p>' +
+      bkEx("Knee hugs", "3 &times; 30s", "On your back, pull one knee then both toward your chest. Relax into it.") +
+      bkEx("Child&rsquo;s pose", "3 &times; 30s", "Kneel, sit back toward your heels, arms long in front. Pad the knees.") +
+      bkEx("Femoral nerve glide", "10 slow", "Lie on your left side. Bend the right knee while easing the hip back, then return. Gentle: a mild pull is fine, spreading tingling means back off.") +
+      bkEx("Hip flexor stretch", "2 &times; 30s / side", "Half-kneeling on a pad, tuck the pelvis under before leaning forward. Stretches the psoas, which attaches at L2-3.") +
+      bkEx("Easy walk", "10 min", "Short walks beat rest, including during a lock-up.");
+
+    const strength =
+      '<p class="fine" style="margin-top:0">3 times a week. Fits after the Alaska sessions. For preventing lock-ups, endurance beats max strength.</p>' +
+      bkEx("Curl-up (McGill)", "5 &times; 10s", "One knee bent, hands under the low back, lift head and shoulders a little. Neck still.") +
+      bkEx("Side plank", "3 &times; 20-30s / side", "Both sides. The scoliosis makes the two sides uneven; this evens them out.") +
+      bkEx("Bird dog", "6-8 / side, 5s hold", "On hands and knees, reach opposite arm and leg without arching.") +
+      bkEx("Dead bug", "8 / side", "Low back stays pressed down the whole time.") +
+      bkEx("Pallof press", "10 / side", "Band at chest height, press out and resist the twist. Good for winging.") +
+      bkEx("Suitcase carry", "3 &times; 30 m / hand", "Heavy weight in one hand, walk tall without leaning.") +
+      bkEx("Glute bridge", "2 &times; 12", "Squeeze the glutes, stop before the back arches.") +
+      bkEx("Right-leg check", "weekly", "10 slow step-downs or split squats per side, rail nearby. Note whether right matches left. This is your best sign the nerve is recovering.");
+
+    const avoid =
+      '<ul>' +
+      '<li>Loaded or end-range back arching: back-extension machine, supermans, long cobra holds, overhead pressing with an arched back.</li>' +
+      '<li>Heavy weight on the spine for now: back squats, heavy deadlifts.</li>' +
+      '<li>Heavy or repeated bending in the first hour after waking, when discs are most swollen.</li>' +
+      '<li>Long standing in an arched posture. Bend forward or sit to relieve it.</li>' +
+      '<li>Inversion table past about 30&deg;. Keep sessions at 1-3 min, with someone nearby while the leg is unreliable.</li>' +
+      '</ul>';
+
+    const acts =
+      '<div class="bkact"><b>SUP foil</b><span class="sev mod">ok, short</span><div class="cue">Standing paddling is forward-bent, which suits stenosis. Pumping tires the quads; stop when the legs tire, not when they&rsquo;re done.</div></div>' +
+      '<div class="bkact"><b>Wing foil</b><span class="sev mod">watch</span><div class="cue">Hanging back against the wing can arch the lower back. Notice whether long sessions bring on thigh symptoms.</div></div>' +
+      '<div class="bkact"><b>Tow foil</b><span class="sev hi">later</span><div class="cue">Faster, harder falls and landings. Wait until the leg hasn&rsquo;t given way for several weeks.</div></div>' +
+      '<div class="bkact"><b>Mountain bike</b><span class="sev mild">good</span><div class="cue">Forward-bent position opens the canal. Skip technical descents where a buckle means a crash.</div></div>' +
+      '<div class="bkact"><b>Gym / Alaska plan</b><span class="sev mild">good</span><div class="cue">Already spine-friendly: goblet squat to bench, split squats, step-downs, wall sits, dead bug, side plank. Keep a rail near step-downs and step-ups.</div></div>' +
+      '<p class="fine">On the water: easy conditions, near shore, not alone, helmet and impact vest.</p>';
+
+    const alaska =
+      '<p>Skiing keeps you bent forward, which favors stenosis. The real risk is the right quad giving out mid-run after a long day.</p>' +
+      '<p class="eyebrow" style="margin-top:6px">Checkpoint by mid-February</p><ul>' +
+      '<li>No giving way for 4+ weeks.</li>' +
+      '<li>Right-leg check matches the left.</li>' +
+      '<li>Discomfort mostly 0-2 and steady through the prednisone taper.</li>' +
+      '<li>Descent simulation holds form as well as before the flare.</li>' +
+      '</ul><p class="fine">If any of these are off, talk to the doctor and PT about timing an injection before the trip, and pace the first heli day.</p>';
+
+    const flags =
+      '<div class="alert"><b>Go to the ER now</b> for bladder or bowel changes, numbness in the groin or saddle area, or weakness that is getting worse fast or causing falls.</div>' +
+      '<p class="fine" style="margin-top:0">See the doctor soon if the discomfort spreads down the leg, turns into numbness, or the leg gives way more often.</p>';
+
+    return header() +
+      '<p class="eyebrow" style="margin-top:4px">Back</p>' + status +
+      '<p class="eyebrow">Daily check-in</p>' + backCheckin() +
+      bkSec("fig", "The picture", backFigure() + '<p class="fine">My illustration of the radiologist&rsquo;s report. Red is the right L3 nerve; the circle marks where it&rsquo;s squeezed.</p>', true) +
+      bkSec("report", "What the MRI says", report) +
+      bkSec("plan", "Next steps", plan) +
+      bkSec("relief", "Daily relief moves", relief) +
+      bkSec("strength", "Strength 3&times; a week", strength) +
+      bkSec("avoid", "Avoid for now", avoid) +
+      bkSec("acts", "Your sports", acts) +
+      bkSec("alaska", "Alaska, Mar 13", alaska) +
+      bkSec("flags", "Warning signs", flags, true);
+  }
+
   function tabbar(){
-    const tabs = [["today","Today"],["plan","Plan"],["log","Log"],["progress","Progress"],["data","Data"]];
+    const tabs = [["today","Today"],["plan","Plan"],["log","Log"],["progress","Progress"],["back","Back"],["data","Data"]];
     return '<nav class="tabbar"><div class="in">' + tabs.map(([v, l]) =>
       '<button class="tab ' + (S.view === v ? "on" : "") + '" data-act="tab" data-v="' + v + '">' + ICON[v] +
       (v === "data" && backupDue() ? '<i class="dot"></i>' : "") + l + '</button>').join("") + '</div></nav>';
@@ -1973,7 +2165,7 @@
     if(S.prep){ app.innerHTML = prepView(); return; }
     if(S.act){ app.innerHTML = activityView(); return; }
     if(S.ms){ app.innerHTML = milestoneView(); return; }
-    const v = { today: todayView, plan: planView, log: logView, progress: progressView, data: dataView }[S.view] || todayView;
+    const v = { today: todayView, plan: planView, log: logView, progress: progressView, back: backView, data: dataView }[S.view] || todayView;
     app.innerHTML = v() + tabbar();
   }
 
@@ -2078,6 +2270,10 @@
   }
 
   /* ================= events ================= */
+  document.addEventListener("toggle", e => {
+    const el = e.target;
+    if(el && el.dataset && el.dataset.bk){ if(!S.bkOpen) S.bkOpen = {}; S.bkOpen[el.dataset.bk] = el.open; }
+  }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act]");
     if(!el) return;
@@ -2119,6 +2315,13 @@
 
     // ---- everything else ----
     if(act === "tab"){ S.view = el.dataset.v; S.pasteOpen = false; S.openEx = null; render(); window.scrollTo(0, 0); }
+    else if(act === "bklv" || act === "bkgave"){
+      const t = todayStr(), days = BK().days, d = days[t] || (days[t] = {});
+      if(act === "bklv"){ const v = Number(el.dataset.v); d.lv = d.lv === v ? null : v; }
+      else d.gave = !d.gave;
+      if(d.lv == null && !d.gave) delete days[t];
+      persist(); render();
+    }
     else if(act === "prep"){ S.prep = { type: "strength", off: {}, how: null }; render(); window.scrollTo(0, 0); }
     else if(act === "pr"){
       const x = S.prompts[Number(el.dataset.i)], c = el.dataset.c;
