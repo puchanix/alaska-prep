@@ -295,7 +295,7 @@
 
   /* ================= constants ================= */
   const APP = "alaska-prep";
-  const SCHEMA = 3;               // bump when the shape of saved data changes, and add a migration
+  const SCHEMA = 4;               // bump when the shape of saved data changes, and add a migration
   const K = {
     data: "alaskaprep.v1.data",          // everything: settings, program, log
     live: "alaskaprep.v1.live",          // in-progress session
@@ -373,32 +373,35 @@
   /* Back program (added Dec 2026, MRI: right L3 nerve compressed at L2-3). Runs on the strength runner.
      Written from general back-care guidance; a PT should check it. */
   const BACK_EX = {
-    b_curlup:   { id:"b_curlup", name:"Curl-up (McGill)", short:"Curl-up", kind:"hold", sides:1, sets:4, holdSec:10,
-                  cue:"One knee bent, hands under the low back, lift head and shoulders slightly", progression:"hold time, then more sets" },
-    b_sideplank:{ id:"b_sideplank", name:"Side plank (back)", short:"Side plank", kind:"hold", sides:2, sets:2, holdSec:25,
+    b_walk:     { id:"b_walk", name:"Easy walk or bike", short:"Warm-up", kind:"time", sides:1, sets:1, durationSec:300,
+                  cue:"Easy pace. Walking itself eases stenosis", progression:"none" },
+    b_curlup:   { id:"b_curlup", name:"Curl-up (McGill)", short:"Curl-up", kind:"hold", sides:1, sets:5, holdSec:10, restSec:8,
+                  cue:"One knee bent, hands under the low back, lift head and shoulders slightly", progression:"more holds, then switch the bent knee" },
+    b_sideplank:{ id:"b_sideplank", name:"Side plank (back)", short:"Side plank", kind:"hold", sides:2, sets:3, holdSec:20,
                   cue:"Both sides, knees down is fine. Straight line, hips stacked", progression:"duration toward 45 sec" },
-    b_birddog:  { id:"b_birddog", name:"Bird dog", short:"Bird dog", kind:"reps", sides:2, sets:2, reps:[6,8], load:null,
+    b_birddog:  { id:"b_birddog", name:"Bird dog", short:"Bird dog", kind:"reps", sides:2, sets:3, reps:[6,6], load:null, repSec:8,
                   cue:"Reach opposite arm and leg, hold 5 sec each rep, no arching", progression:"longer holds" },
-    b_deadbug:  { id:"b_deadbug", name:"Dead bug (back)", short:"Dead bug", kind:"reps", sides:2, sets:2, reps:[8,8], load:null,
-                  cue:"Low back stays pressed down, move slowly", progression:"tempo, then hold at full reach" },
-    b_pallof:   { id:"b_pallof", name:"Pallof press", short:"Pallof", kind:"reps", sides:2, sets:2, reps:[10,10], load:null,
-                  cue:"Band at chest height, press out and resist the twist", progression:"band tension, then a pause at full reach" },
-    b_carry:    { id:"b_carry", name:"Suitcase carry", short:"Carry", kind:"hold", sides:2, sets:2, holdSec:40,
-                  cue:"Heavy weight in one hand, walk tall without leaning", progression:"weight, then time" },
-    b_bridge:   { id:"b_bridge", name:"Glute bridge", short:"Bridge", kind:"reps", sides:1, sets:2, reps:[12,12], load:null,
-                  cue:"Squeeze the glutes, stop before the back arches", progression:"single leg" },
-    b_legcheck: { id:"b_legcheck", name:"Step-down check, left vs right", short:"Leg check", kind:"reps", sides:2, sets:1, reps:[10,10], load:null, heightIn:6, key:true,
+    b_legcheck: { id:"b_legcheck", name:"Step-down check, left vs right", short:"Leg check", kind:"reps", sides:2, sets:1, reps:[10,10], load:null, heightIn:6, key:true, repSec:4,
                   cue:"Rail within reach. Log good reps each side; right should match left", progression:"none, it is a measurement" },
-    r_kneehug:  { id:"r_kneehug", name:"Knee hugs", short:"Knee hug", kind:"hold", sides:1, sets:3, holdSec:30,
+    b_deadbug:  { id:"b_deadbug", name:"Dead bug (back)", short:"Dead bug", kind:"reps", sides:2, sets:2, reps:[8,8], load:null, optional:true, repSec:4,
+                  cue:"Low back stays pressed down, move slowly. Also in Alaska strength", progression:"tempo, then hold at full reach" },
+    b_pallof:   { id:"b_pallof", name:"Pallof press", short:"Pallof", kind:"reps", sides:2, sets:2, reps:[10,10], load:null, optional:true, repSec:3,
+                  cue:"Band at chest height, press out and resist the twist", progression:"band tension, then a pause at full reach" },
+    b_carry:    { id:"b_carry", name:"Suitcase carry", short:"Carry", kind:"hold", sides:2, sets:2, holdSec:40, optional:true,
+                  cue:"Heavy weight in one hand, walk tall without leaning", progression:"weight, then time" },
+    b_bridge:   { id:"b_bridge", name:"Glute bridge", short:"Bridge", kind:"reps", sides:1, sets:2, reps:[12,12], load:null, repSec:3,
+                  cue:"Squeeze the glutes, stop before the back arches", progression:"single leg" },
+    r_kneehug:  { id:"r_kneehug", name:"Knee hugs", short:"Knee hug", kind:"hold", sides:1, sets:2, holdSec:30,
                   cue:"On your back, both knees toward the chest, relax into it", progression:"none" },
-    r_child:    { id:"r_child", name:"Child's pose", short:"Child pose", kind:"hold", sides:1, sets:3, holdSec:30,
+    r_child:    { id:"r_child", name:"Child's pose", short:"Child pose", kind:"hold", sides:1, sets:2, holdSec:30,
                   cue:"Sit back toward the heels, arms long, pad the knees", progression:"none" },
-    r_glide:    { id:"r_glide", name:"Femoral nerve glide, right", short:"Nerve glide", kind:"reps", sides:1, sets:1, reps:[10,10], load:null,
+    r_glide:    { id:"r_glide", name:"Femoral nerve glide, right", short:"Nerve glide", kind:"reps", sides:1, sets:1, reps:[10,10], load:null, repSec:4,
                   cue:"Lying on the left side, slow and gentle. Spreading tingling means back off", progression:"none" },
     r_hipflex:  { id:"r_hipflex", name:"Hip flexor stretch", short:"Hip flexor", kind:"hold", sides:2, sets:2, holdSec:30,
                   cue:"Half-kneeling on a pad, tuck the pelvis under, then lean forward", progression:"none" }
   };
   const BACK_HOWTO = {
+    b_walk: [null, [["Do","Easy walk or spin. Enough to feel warm, not tired."],["Why","Walking and gentle movement ease stenosis symptoms and warm the back for the holds."]]],
     b_curlup: ["mcgill curl up", [["Setup","On your back, one knee bent, the other leg straight. Hands palm-down under the arch of your low back."],["Move","Brace gently and lift head and shoulders an inch or two as one unit. Hold, breathing."],["Keep","Neck still, chin neither tucked nor poking. The low back doesn't flatten or arch."],["Swap","Switch which knee is bent halfway through the sets."]]],
     b_sideplank: ["side plank from knees", [["Setup","On your side, elbow under the shoulder, knees bent behind you."],["Move","Lift the hips into a straight line from head to knees. Hold and breathe."],["Keep","Hips stacked and lifted, not rolling forward."],["Why","The scoliosis makes the two sides uneven; equal holds both sides help even them out."]]],
     b_birddog: ["bird dog exercise physical therapy", [["Setup","Hands under shoulders, knees under hips, back flat."],["Move","Reach one arm forward and the opposite leg back until level with the body. Hold 5 seconds, return, switch."],["Keep","No arching or hip rotation. Imagine a glass of water on your low back."]]],
@@ -412,17 +415,18 @@
     r_glide: ["femoral nerve glide side lying", [["Setup","Lie on your left side, head on a pillow, left knee bent for balance."],["Move","Bend the right knee while easing the right hip slightly back, then return. Smooth, not a stretch hold."],["Keep","A mild pull at the front of the thigh is fine. Tingling that spreads or lingers means stop for today."]]],
     r_hipflex: ["half kneeling hip flexor stretch", [["Setup","Half-kneeling, back knee on a pad, front foot flat."],["Move","Tuck the pelvis under first, then shift gently forward until you feel the front of the back hip."],["Why","The psoas attaches at L2-3; when tight it pulls that area into an arch."]]]
   };
-  function addBack(P){
+  // force: replace the back exercises and sessions with the current template (used once, by migration 3).
+  function addBack(P, force){
     for(const id in BACK_EX){
-      if(!P.exercises[id]){
+      if(force || !P.exercises[id]){
         const ex = clone(BACK_EX[id]), h = BACK_HOWTO[id];
         if(h){ ex.search = h[0]; ex.howto = clone(h[1]); ex.video = null; }
         P.exercises[id] = ex;
       }
     }
-    if(!P.sessions.back) P.sessions.back = { name: "Back strength", restSec: 20, perWeek: 3,
-      items: ["b_curlup","b_sideplank","b_birddog","b_deadbug","b_pallof","b_carry","b_bridge","b_legcheck"] };
-    if(!P.sessions.relief) P.sessions.relief = { name: "Relief routine", restSec: 10, items: ["r_kneehug","r_child","r_glide","r_hipflex"] };
+    if(force || !P.sessions.back) P.sessions.back = { name: "Back strength", restSec: 20, perWeek: 3,
+      items: ["b_walk","b_curlup","b_sideplank","b_birddog","b_bridge","b_legcheck","b_deadbug","b_pallof","b_carry"] };
+    if(force || !P.sessions.relief) P.sessions.relief = { name: "Relief routine", restSec: 10, items: ["r_kneehug","r_child","r_glide","r_hipflex"] };
   }
 
   function seed(){
@@ -487,7 +491,8 @@
      MIGRATIONS[n] turns a schema-n object into schema n+1. Never edit one after it ships. */
   const MIGRATIONS = {
     1: obj => { addHowto(obj.program.exercises); return obj; },     // how-to cards and video links
-    2: obj => { addBack(obj.program); return obj; }                // back strength and relief sessions
+    2: obj => { addBack(obj.program); return obj; },               // back strength and relief sessions
+    3: obj => { addBack(obj.program, true); return obj; }          // back program trimmed to core + optional extras
   };
   function migrate(obj){
     while(obj.schema < SCHEMA){
@@ -764,6 +769,22 @@
     return { rx, steps, taper };
   }
 
+  // Rough session length: setup per exercise, work, side switches, rests. Reps use ex.repSec (default 3 s).
+  function estimateSec(b, restSec){
+    let t = 0, prev = null;
+    b.steps.forEach((st, i) => {
+      const ex = b.rx[st.ex], sides = ex.sides === 2 ? 2 : 1;
+      if(ex.id !== prev){ t += 15; prev = ex.id; }
+      if(ex.kind === "reps") t += (ex.repSec || 3) * (ex.reps[0] + ex.reps[1]) / 2 * sides;
+      else if(ex.kind === "hold") t += ex.holdSec * sides + (sides === 2 ? 10 : 0);
+      else t += ex.durationSec * sides;
+      if(i < b.steps.length - 1 && ex.kind !== "time") t += ex.restSec != null ? ex.restSec : restSec;
+    });
+    return t;
+  }
+  const estLabel = sec => "~" + Math.max(1, Math.round(sec / 60)) + " min";
+  const backOff = key => { const off = {}; for(const id of D.program.sessions[key].items){ const ex = D.program.exercises[id]; if(ex && ex.optional) off[id] = true; } return off; };
+
   function startStrength(off, key = "strength"){
     const b = buildStrength(off, key);
     const restSec = key === "strength" ? D.settings.restSec : (D.program.sessions[key].restSec == null ? 20 : D.program.sessions[key].restSec);
@@ -829,7 +850,7 @@
   function finishStep(from){
     if(L.i >= L.steps.length - 1){ toFeedback(); return; }
     if(curEx().kind === "time"){ enterStep(L.i + 1, true, from); return; }   // no rest after the warm-up
-    L.stage = "rest"; L.next = L.i + 1; startTimer(L.restSec, from);
+    L.stage = "rest"; L.next = L.i + 1; startTimer(curEx().restSec != null ? curEx().restSec : L.restSec, from);
   }
   function expire(){
     if(L.type === "descent"){ dExpire(); saveLive(); return; }
@@ -1158,7 +1179,7 @@
     const P = D.program, off = S.prep.off, key = S.prep.type, back = isBackType(key);
     const b = buildStrength(off, key);
     const restSec = back ? P.sessions[key].restSec : D.settings.restSec;
-    const rows = P.sessions[key].items.map(id => {
+    const row = id => {
       const ex = P.exercises[id];
       if(!ex || !isOn(ex)) return "";
       const on = !off[id];
@@ -1168,7 +1189,13 @@
         '<div style="flex:1"><div class="rowname">' + esc(ex.name) + (ex.optional ? '<span class="badge">Optional</span>' : "") + '</div>' +
         '<div class="tags">' + exTags(Object.assign({}, ex, { sets }), false) + '</div></div>' + qButton(id) + '</div>' +
         (S.prep.how === id ? howtoPanel(ex, true) : "") + '</div>';
-    }).join("");
+    };
+    const items = P.sessions[key].items, isOpt = id => P.exercises[id] && P.exercises[id].optional;
+    const rows = back
+      ? items.filter(id => !isOpt(id)).map(row).join("") +
+        (items.some(isOpt) ? '<div class="eyebrow" style="margin:16px 0 4px">Extras &middot; tick to add</div>' + items.filter(isOpt).map(row).join("") : "")
+      : items.map(row).join("");
+    const est = estimateSec(b, restSec);
     const ptCue = D.settings.ptCueSeen ? "" :
       '<div class="note" style="margin-bottom:14px"><b>Effort versus pain.</b> Burning, heavy or tired muscles are expected and fine. ' +
       'Sharp pain, pain in the knee or back joint itself, or pain or tingling that travels down a leg is not. Stop that exercise, ' +
@@ -1181,7 +1208,8 @@
       '<div class="fine">Untick anything you want to leave out today. Rest ' + restSec + ' sec between sets. ' +
         (back ? "Stop an exercise if thigh symptoms spread or the right leg feels weaker, and mark it as pain." : "Finish each set with about two good reps left.") + '</div>' +
       '<div style="height:16px"></div>' +
-      '<button class="primary" data-act="start"' + (b.steps.length ? "" : " disabled") + '>Start &middot; ' + b.steps.length + ' sets</button>' +
+      '<button class="primary" data-act="start"' + (b.steps.length ? "" : " disabled") + '>Start &middot; ' + estLabel(est) + '</button>' +
+      '<div class="fine" style="text-align:center;margin-top:8px">' + b.steps.length + ' sets &middot; estimate updates as you tick</div>' +
       '<div style="text-align:center"><button class="link" data-act="prepcancel">Cancel</button></div>';
   }
 
@@ -2074,17 +2102,18 @@
         '<div class="dn">' + parseYmd(day).getDate() + '</div>' +
         '<div class="mk ok">' + (b ? "B" : "") + (b && r ? "&middot;" : "") + (r ? "R" : "") + '</div></div>';
     }
-    const nSets = key => buildStrength({}, key).steps.length;
-    const list = key => P.sessions[key].items.map(id => P.exercises[id] ? exRow(P.exercises[id]) : "").join("");
+    const est = key => estLabel(estimateSec(buildStrength(backOff(key), key), P.sessions[key].restSec));
+    const rowsOf = (key, opt) => P.sessions[key].items.filter(id => P.exercises[id] && !!P.exercises[id].optional === opt).map(id => exRow(P.exercises[id])).join("");
+    const list = key => rowsOf(key, false) + (rowsOf(key, true) ? '<div class="eyebrow" style="margin:16px 0 4px">Extras &middot; off unless ticked</div>' + rowsOf(key, true) : "");
     const recent = D.log.filter(e => e.type === "back" || e.type === "relief").slice(0, 5);
     return header() +
       '<div class="week7">' + week + '</div>' +
       '<div class="sub" style="margin-top:10px">This week: back strength <b>' + nB + '</b> of ' + (P.sessions.back.perWeek || 3) +
         ' &middot; relief on <b>' + nR + '</b> day' + (nR === 1 ? "" : "s") + '</div>' +
       '<div style="height:14px"></div>' +
-      '<button class="primary" data-act="prepb" data-v="back">Strength &middot; ' + nSets("back") + ' sets</button>' +
+      '<button class="primary" data-act="prepb" data-v="back">Strength &middot; ' + est("back") + '</button>' +
       '<div style="height:10px"></div>' +
-      '<button class="primary quiet" data-act="prepb" data-v="relief">Relief &middot; ' + nSets("relief") + ' sets</button>' +
+      '<button class="primary quiet" data-act="prepb" data-v="relief">Relief &middot; ' + est("relief") + '</button>' +
       '<p class="eyebrow">Daily check-in</p>' + backCheckin() +
       '<p class="eyebrow">Back strength &middot; <button class="elink" data-act="bkrest" data-v="back">rest ' + P.sessions.back.restSec + ' sec</button></p>' +
       '<div class="card" style="padding-top:2px;padding-bottom:2px">' + list("back") + '</div>' +
@@ -2318,7 +2347,7 @@
     else if(act === "prepcancel"){ S.prep = null; render(); }
     else if(act === "ptseen"){ D.settings.ptCueSeen = true; persist(false); render(); }
     else if(act === "start"){ if(S.prep.type === "descent") startDescent(S.prep.mode); else startStrength(S.prep.off, S.prep.type); window.scrollTo(0, 0); }
-    else if(act === "prepb"){ S.prep = { type: el.dataset.v, off: {}, how: null }; render(); window.scrollTo(0, 0); }
+    else if(act === "prepb"){ S.prep = { type: el.dataset.v, off: backOff(el.dataset.v), how: null }; render(); window.scrollTo(0, 0); }
     else if(act === "bkrest"){
       const ss = D.program.sessions[el.dataset.v], v = askNumber(ss.name + ": rest between sets, in seconds", ss.restSec, 0, 180);
       if(v !== undefined){ ss.restSec = Math.round(v); persist(); render(); }
