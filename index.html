@@ -274,17 +274,6 @@
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
   /* back */
   .tab{letter-spacing:.02em;}
-  details.bk{background:var(--slab); border:1px solid var(--line); border-radius:16px; margin-top:10px;}
-  details.bk summary{list-style:none; display:flex; align-items:center; justify-content:space-between; min-height:54px; padding:0 16px; font-family:var(--display); font-weight:700; font-size:21px; letter-spacing:.03em; text-transform:uppercase; cursor:pointer;}
-  details.bk summary::-webkit-details-marker{display:none;}
-  details.bk summary::after{content:"+"; color:var(--dim); font-size:24px;} details.bk[open] summary::after{content:"\2212";}
-  .bkbody{padding:0 16px 14px; font-size:15px; line-height:1.55;} .bkbody p{margin:0 0 10px;} .bkbody ul{margin:0 0 10px; padding-left:18px;} .bkbody li{margin-bottom:7px;}
-  .bkex, .bklv, .bkact{padding:11px 0; border-top:1px solid var(--line);} .bkex:first-of-type{border-top:none;}
-  .bkexh, .bklvh{display:flex; justify-content:space-between; align-items:center; gap:10px;}
-  .bklvn{font-family:var(--display); font-weight:700; font-size:22px; letter-spacing:.03em;}
-  .bkact b{font-weight:600; margin-right:8px;}
-  .sev{font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; border:1px solid currentColor; border-radius:999px; padding:2px 8px; white-space:nowrap;}
-  .sev.hi{color:var(--danger);} .sev.mod{color:var(--signal);} .sev.mild{color:var(--work);}
   .bkscale{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:10px;}
   .bkscale button{min-height:46px; border-radius:10px; border:1px solid var(--line); background:var(--slab2); font-family:var(--display); font-size:20px; font-weight:600;}
   .bkscale button.on{background:var(--paper); color:var(--ink); border-color:var(--paper);}
@@ -293,15 +282,7 @@
   .bkd{text-align:center;} .bkbar{height:54px; background:var(--slab2); border-radius:5px; display:flex; align-items:flex-end; overflow:hidden;}
   .bkbar i{display:block; width:100%; border-radius:5px;} .bkbar i.g{background:var(--work);} .bkbar i.y{background:var(--signal);} .bkbar i.r{background:var(--danger);}
   .bkdot{height:14px; color:var(--danger); font-size:16px; line-height:14px;} .bkwd{font-size:10px; color:var(--dim);} .bkd.now .bkwd{color:var(--paper); font-weight:600;}
-  .fig{width:100%; height:auto; display:block; margin:4px 0 6px;}
-  .fig .f-bone{fill:#2A374D; stroke:#8496AE; stroke-width:.8;} .fig .f-fluid{fill:#12253A; stroke:#3B5F86; stroke-width:.6;}
-  .fig .f-disc{fill:#2E5F82; stroke:#8FB8FF; stroke-width:.8;} .fig .f-bulge{fill:#6A3A1A; stroke:#F0A040; stroke-width:.8;} .fig .f-bulge2{fill:#5A4414; stroke:#F5C518; stroke-width:.8;}
-  .fig .f-facet{fill:#4A4232; stroke:#B9A47A; stroke-width:.8;} .fig .f-facet.hot{fill:#6A5A2A; stroke:#F5C518;}
-  .fig .f-cauda{stroke:#C9A43A; stroke-width:1.2; fill:none; opacity:.7;} .fig .f-nerve{stroke:#E8C54A; stroke-width:2.2; fill:none; stroke-linecap:round;}
-  .fig .f-l5{stroke:#F0A040; stroke-width:2.2; fill:none; stroke-linecap:round;} .fig .f-hurt{stroke:#FF5C4D; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;}
-  .fig .f-halo{fill:none; stroke:#FF5C4D; stroke-width:1.2; stroke-dasharray:3 2;} .fig .f-lead{stroke:#5A6A82; stroke-width:.7; stroke-dasharray:3 3;}
-  .fig .f-t{fill:var(--paper); font-family:var(--display); font-weight:700; font-size:17px; letter-spacing:.03em;} .fig .f-t.hot{fill:#FF7A6B;}
-  .fig .f-s{fill:var(--dim); font-family:var(--body); font-size:12px;}
+  .elink{font:inherit; letter-spacing:inherit; text-transform:inherit; color:var(--clockc); text-decoration:underline; text-underline-offset:3px; padding:0;}
 </style>
 </head>
 <body>
@@ -314,7 +295,7 @@
 
   /* ================= constants ================= */
   const APP = "alaska-prep";
-  const SCHEMA = 2;               // bump when the shape of saved data changes, and add a migration
+  const SCHEMA = 3;               // bump when the shape of saved data changes, and add a migration
   const K = {
     data: "alaskaprep.v1.data",          // everything: settings, program, log
     live: "alaskaprep.v1.live",          // in-progress session
@@ -389,9 +370,65 @@
     }
   }
 
+  /* Back program (added Dec 2026, MRI: right L3 nerve compressed at L2-3). Runs on the strength runner.
+     Written from general back-care guidance; a PT should check it. */
+  const BACK_EX = {
+    b_curlup:   { id:"b_curlup", name:"Curl-up (McGill)", short:"Curl-up", kind:"hold", sides:1, sets:4, holdSec:10,
+                  cue:"One knee bent, hands under the low back, lift head and shoulders slightly", progression:"hold time, then more sets" },
+    b_sideplank:{ id:"b_sideplank", name:"Side plank (back)", short:"Side plank", kind:"hold", sides:2, sets:2, holdSec:25,
+                  cue:"Both sides, knees down is fine. Straight line, hips stacked", progression:"duration toward 45 sec" },
+    b_birddog:  { id:"b_birddog", name:"Bird dog", short:"Bird dog", kind:"reps", sides:2, sets:2, reps:[6,8], load:null,
+                  cue:"Reach opposite arm and leg, hold 5 sec each rep, no arching", progression:"longer holds" },
+    b_deadbug:  { id:"b_deadbug", name:"Dead bug (back)", short:"Dead bug", kind:"reps", sides:2, sets:2, reps:[8,8], load:null,
+                  cue:"Low back stays pressed down, move slowly", progression:"tempo, then hold at full reach" },
+    b_pallof:   { id:"b_pallof", name:"Pallof press", short:"Pallof", kind:"reps", sides:2, sets:2, reps:[10,10], load:null,
+                  cue:"Band at chest height, press out and resist the twist", progression:"band tension, then a pause at full reach" },
+    b_carry:    { id:"b_carry", name:"Suitcase carry", short:"Carry", kind:"hold", sides:2, sets:2, holdSec:40,
+                  cue:"Heavy weight in one hand, walk tall without leaning", progression:"weight, then time" },
+    b_bridge:   { id:"b_bridge", name:"Glute bridge", short:"Bridge", kind:"reps", sides:1, sets:2, reps:[12,12], load:null,
+                  cue:"Squeeze the glutes, stop before the back arches", progression:"single leg" },
+    b_legcheck: { id:"b_legcheck", name:"Step-down check, left vs right", short:"Leg check", kind:"reps", sides:2, sets:1, reps:[10,10], load:null, heightIn:6, key:true,
+                  cue:"Rail within reach. Log good reps each side; right should match left", progression:"none, it is a measurement" },
+    r_kneehug:  { id:"r_kneehug", name:"Knee hugs", short:"Knee hug", kind:"hold", sides:1, sets:3, holdSec:30,
+                  cue:"On your back, both knees toward the chest, relax into it", progression:"none" },
+    r_child:    { id:"r_child", name:"Child's pose", short:"Child pose", kind:"hold", sides:1, sets:3, holdSec:30,
+                  cue:"Sit back toward the heels, arms long, pad the knees", progression:"none" },
+    r_glide:    { id:"r_glide", name:"Femoral nerve glide, right", short:"Nerve glide", kind:"reps", sides:1, sets:1, reps:[10,10], load:null,
+                  cue:"Lying on the left side, slow and gentle. Spreading tingling means back off", progression:"none" },
+    r_hipflex:  { id:"r_hipflex", name:"Hip flexor stretch", short:"Hip flexor", kind:"hold", sides:2, sets:2, holdSec:30,
+                  cue:"Half-kneeling on a pad, tuck the pelvis under, then lean forward", progression:"none" }
+  };
+  const BACK_HOWTO = {
+    b_curlup: ["mcgill curl up", [["Setup","On your back, one knee bent, the other leg straight. Hands palm-down under the arch of your low back."],["Move","Brace gently and lift head and shoulders an inch or two as one unit. Hold, breathing."],["Keep","Neck still, chin neither tucked nor poking. The low back doesn't flatten or arch."],["Swap","Switch which knee is bent halfway through the sets."]]],
+    b_sideplank: ["side plank from knees", [["Setup","On your side, elbow under the shoulder, knees bent behind you."],["Move","Lift the hips into a straight line from head to knees. Hold and breathe."],["Keep","Hips stacked and lifted, not rolling forward."],["Why","The scoliosis makes the two sides uneven; equal holds both sides help even them out."]]],
+    b_birddog: ["bird dog exercise physical therapy", [["Setup","Hands under shoulders, knees under hips, back flat."],["Move","Reach one arm forward and the opposite leg back until level with the body. Hold 5 seconds, return, switch."],["Keep","No arching or hip rotation. Imagine a glass of water on your low back."]]],
+    b_deadbug: ["dead bug exercise physical therapy", [["Setup","On your back, arms toward the ceiling, hips and knees at 90 degrees."],["Move","Breathe out and slowly lower one arm overhead and the opposite leg toward the floor. Return and switch."],["Keep","Low back pressed gently into the floor the whole time."]]],
+    b_pallof: ["pallof press", [["Setup","Band anchored at chest height to your side. Stand side-on, feet hip width, hands holding the band at your chest."],["Move","Press the hands straight out, pause, bring them back. Do one side's reps, then face the other way."],["Keep","Hips and shoulders square. The band tries to twist you; don't let it."]]],
+    b_carry: ["suitcase carry", [["Setup","A heavy dumbbell or kettlebell in one hand."],["Move","Walk tall for the time, turn around as needed. Switch hands."],["Keep","Shoulders level, no leaning toward or away from the weight."]]],
+    b_bridge: ["glute bridge physical therapy", [["Setup","On your back, knees bent, feet flat, hip width."],["Move","Squeeze the glutes and lift the hips until knees, hips and shoulders line up. Lower slowly."],["Keep","Stop before the low back arches. The work is in the glutes, not the back."]]],
+    b_legcheck: ["forward step down exercise", [["Setup","Stand on a 6 inch step on one leg, a rail or wall within reach."],["Move","Slowly lower the free heel to touch the floor, then rise. Count only clean reps."],["Why","Your best measure of whether the right L3 nerve and quad are recovering. Right should match left."],["Stop","If the right knee buckles, stop that side and log what you got."]]],
+    r_kneehug: ["double knee to chest stretch", [["Setup","On your back."],["Move","Pull both knees toward your chest, hands behind the thighs. Relax and breathe."],["Why","Bending forward opens the narrowed space at L2-3."]]],
+    r_child: ["child's pose", [["Setup","Kneel on a pad, big toes together, knees apart."],["Move","Sit back toward the heels and reach the arms long in front. Breathe into the low back."],["Adjust","A pillow under the hips if the knees complain."]]],
+    r_glide: ["femoral nerve glide side lying", [["Setup","Lie on your left side, head on a pillow, left knee bent for balance."],["Move","Bend the right knee while easing the right hip slightly back, then return. Smooth, not a stretch hold."],["Keep","A mild pull at the front of the thigh is fine. Tingling that spreads or lingers means stop for today."]]],
+    r_hipflex: ["half kneeling hip flexor stretch", [["Setup","Half-kneeling, back knee on a pad, front foot flat."],["Move","Tuck the pelvis under first, then shift gently forward until you feel the front of the back hip."],["Why","The psoas attaches at L2-3; when tight it pulls that area into an arch."]]]
+  };
+  function addBack(P){
+    for(const id in BACK_EX){
+      if(!P.exercises[id]){
+        const ex = clone(BACK_EX[id]), h = BACK_HOWTO[id];
+        if(h){ ex.search = h[0]; ex.howto = clone(h[1]); ex.video = null; }
+        P.exercises[id] = ex;
+      }
+    }
+    if(!P.sessions.back) P.sessions.back = { name: "Back strength", restSec: 20, perWeek: 3,
+      items: ["b_curlup","b_sideplank","b_birddog","b_deadbug","b_pallof","b_carry","b_bridge","b_legcheck"] };
+    if(!P.sessions.relief) P.sessions.relief = { name: "Relief routine", restSec: 10, items: ["r_kneehug","r_child","r_glide","r_hipflex"] };
+  }
+
   function seed(){
     const d = seedBase();
     addHowto(d.program.exercises);
+    addBack(d.program);
     return d;
   }
   function seedBase(){
@@ -449,7 +486,8 @@
   /* ================= migrations =================
      MIGRATIONS[n] turns a schema-n object into schema n+1. Never edit one after it ships. */
   const MIGRATIONS = {
-    1: obj => { addHowto(obj.program.exercises); return obj; }      // how-to cards and video links
+    1: obj => { addHowto(obj.program.exercises); return obj; },     // how-to cards and video links
+    2: obj => { addBack(obj.program); return obj; }                // back strength and relief sessions
   };
   function migrate(obj){
     while(obj.schema < SCHEMA){
@@ -709,10 +747,13 @@
 
   function saveLive(){ if(L) rawSet(K.live, JSON.stringify(L)); else rawDel(K.live); }
 
-  function buildStrength(off){
-    const P = D.program, taper = statusOn(todayStr()).phase === "taper";
+  const RUNNER = { strength: "Strength", back: "Back strength", relief: "Back relief" };
+  const isRunner = t => t in RUNNER;
+  const isBackType = t => t === "back" || t === "relief";
+  function buildStrength(off, key = "strength"){
+    const P = D.program, taper = key === "strength" && statusOn(todayStr()).phase === "taper";
     const rx = {}, steps = [];
-    for(const id of P.sessions.strength.items){
+    for(const id of P.sessions[key].items){
       const ex = P.exercises[id];
       if(!ex || !isOn(ex) || off[id]) continue;
       const c = clone(ex);
@@ -723,14 +764,15 @@
     return { rx, steps, taper };
   }
 
-  function startStrength(off){
-    const b = buildStrength(off);
+  function startStrength(off, key = "strength"){
+    const b = buildStrength(off, key);
+    const restSec = key === "strength" ? D.settings.restSec : (D.program.sessions[key].restSec == null ? 20 : D.program.sessions[key].restSec);
     if(!b.steps.length){ toast("Nothing selected"); return; }
     const st = statusOn(todayStr());
     unlockAudio();
     L = {
-      type: "strength", date: todayStr(), week: st.week || null, phase: st.phase, taper: b.taper,
-      startedAt: Date.now(), rx: b.rx, steps: b.steps, restSec: D.settings.restSec,
+      type: key, date: todayStr(), week: st.week || null, phase: st.phase, taper: b.taper,
+      startedAt: Date.now(), rx: b.rx, steps: b.steps, restSec,
       i: 0, next: null, side: null, stage: "lead", t: null, workStartedAt: null, lastCue: null,
       results: {}, fb: null
     };
@@ -852,7 +894,7 @@
   function toFeedback(){
     if(L.type === "descent" && L.workSec == null) L.workSec = Math.round(dWorkNow() / 1000);
     L.stage = "feedback"; L.t = null; L.endedAt = Date.now();
-    L.fb = L.fb || { effort: null, fatigue: null, knee: null, back: null, notes: "" };
+    L.fb = L.fb || { effort: null, fatigue: null, knee: null, back: null, thigh: null, notes: "" };
     keepAwake(false); beepDone();
   }
   const setsDone = res => Object.values(res).filter(r => !r.skipped && Object.keys(r.parts).length).length;
@@ -872,7 +914,7 @@
     }
     const sets = L.steps.map((st, idx) => L.results[idx] ? clone(L.results[idx]) : { ex: st.ex, set: st.set, skipped: true, parts: {} });
     const entry = {
-      id: uid(), type: "strength", date: L.date, week: L.week, phase: L.phase, taper: L.taper,
+      id: uid(), type: L.type, date: L.date, week: L.week, phase: L.phase, taper: L.taper,
       startedAt: L.startedAt, endedAt: L.endedAt || Date.now(), restSec: L.restSec,
       exercises: Object.values(L.rx).map(x => ({ id: x.id, name: x.name, short: x.short || x.name, kind: x.kind, sides: x.sides, heightIn: x.heightIn == null ? null : x.heightIn })),
       sets, feedback: clone(L.fb), nextDay: null
@@ -1113,9 +1155,10 @@
   }
   function prepView(){
     if(S.prep.type === "descent") return descentPrepView();
-    const P = D.program, off = S.prep.off;
-    const b = buildStrength(off);
-    const rows = P.sessions.strength.items.map(id => {
+    const P = D.program, off = S.prep.off, key = S.prep.type, back = isBackType(key);
+    const b = buildStrength(off, key);
+    const restSec = back ? P.sessions[key].restSec : D.settings.restSec;
+    const rows = P.sessions[key].items.map(id => {
       const ex = P.exercises[id];
       if(!ex || !isOn(ex)) return "";
       const on = !off[id];
@@ -1132,10 +1175,11 @@
       'mark it in the log, and skip it until it settles or a PT has looked at it.' +
       '<div class="btnrow"><button class="ghost" data-act="ptseen">Got it, don&rsquo;t show again</button></div></div>';
     return header() + ptCue +
-      promptCards(strengthPrompts()) +
-      '<p class="eyebrow" style="margin-top:0">Strength session' + (b.taper ? " &middot; taper, one fewer set" : "") + '</p>' +
+      (back ? "" : promptCards(strengthPrompts())) +
+      '<p class="eyebrow" style="margin-top:0">' + (back ? P.sessions[key].name : "Strength session") + (b.taper ? " &middot; taper, one fewer set" : "") + '</p>' +
       '<div class="card" style="padding-top:2px;padding-bottom:2px">' + rows + '</div>' +
-      '<div class="fine">Untick anything you want to leave out today. Rest ' + D.settings.restSec + ' sec between sets. Finish each set with about two good reps left.</div>' +
+      '<div class="fine">Untick anything you want to leave out today. Rest ' + restSec + ' sec between sets. ' +
+        (back ? "Stop an exercise if thigh symptoms spread or the right leg feels weaker, and mark it as pain." : "Finish each set with about two good reps left.") + '</div>' +
       '<div style="height:16px"></div>' +
       '<button class="primary" data-act="start"' + (b.steps.length ? "" : " disabled") + '>Start &middot; ' + b.steps.length + ' sets</button>' +
       '<div style="text-align:center"><button class="link" data-act="prepcancel">Cancel</button></div>';
@@ -1346,14 +1390,16 @@
     return '<div class="result">Stopped at ' + mmss((x.workSec || 0) * 1000) + ' of ' + mmss(planned * 1000) + '</div>';
   }
   function feedbackView(){
-    const n = L.type === "strength" ? setsDone(L.results) : 0, mins = Math.round(((L.endedAt || Date.now()) - L.startedAt) / 60000);
+    const n = L.type !== "descent" ? setsDone(L.results) : 0, mins = Math.round(((L.endedAt || Date.now()) - L.startedAt) / 60000);
     return '<div class="exname" style="margin-top:4px">Session done</div>' +
       (L.type === "descent"
         ? descentResult(L) + '<div class="exsub">' + (L.mode === "circuit" ? dRoundsDone() + " of " + L.params.rounds + " rounds &middot; " : "Continuous &middot; ") + mins + ' min total</div>'
         : '<div class="exsub">' + n + ' of ' + L.steps.length + ' sets &middot; ' + mins + ' min</div>') +
       '<div class="fbq"><div class="q">Overall effort</div><div class="h">1 easy, 10 maximal</div>' + scale("effort", 1) + '</div>' +
-      '<div class="fbq"><div class="q">Leg muscle fatigue</div><div class="h">1 fresh, 10 wrecked</div>' + scale("fatigue", 1) + '</div>' +
-      '<div class="fbq"><div class="q">Knee discomfort</div><div class="h">0 none</div>' + scale("knee", 0) + '</div>' +
+      (isBackType(L.type)
+        ? '<div class="fbq"><div class="q">Thigh discomfort</div><div class="h">0 none</div>' + scale("thigh", 0) + '</div>'
+        : '<div class="fbq"><div class="q">Leg muscle fatigue</div><div class="h">1 fresh, 10 wrecked</div>' + scale("fatigue", 1) + '</div>' +
+          '<div class="fbq"><div class="q">Knee discomfort</div><div class="h">0 none</div>' + scale("knee", 0) + '</div>') +
       '<div class="fbq"><div class="q">Back discomfort</div><div class="h">0 none</div>' + scale("back", 0) + '</div>' +
       '<div class="fbq"><div class="q">Notes</div><textarea class="notes" id="fbnotes" placeholder="Anything worth remembering">' + esc(L.fb.notes || "") + '</textarea></div>' +
       '<div style="height:14px"></div><button class="primary" data-act="savesess">Save to log</button>' +
@@ -1903,7 +1949,7 @@
   }
   function fbHTML(e){
     const fb = e.feedback || {};
-    const fbBits = [["Effort", fb.effort], ["Fatigue", fb.fatigue], ["Knee", fb.knee], ["Back", fb.back]]
+    const fbBits = [["Effort", fb.effort], ["Fatigue", fb.fatigue], ["Knee", fb.knee], ["Thigh", fb.thigh], ["Back", fb.back]]
       .filter(([, v]) => v != null).map(([k, v]) => k + " <b>" + v + "</b>").join(" &middot; ");
     const nd = e.nextDay ? (e.nextDay.ok ? "Next day: all normal" : e.nextDay.skipped ? "" : "Next day: " + esc(e.nextDay.note || "something off")) : "";
     return (fbBits ? '<div class="entry-meta" style="margin-top:8px">' + fbBits + '</div>' : "") +
@@ -1931,13 +1977,13 @@
         (r ? '<div class="entry-meta" style="margin-top:6px">' + r + '</div>' : "") +
         (e.notes ? '<div style="font-size:14px;margin-top:6px">' + esc(e.notes) + '</div>' : "") + '</div>';
     }
-    if(e.type !== "strength"){
+    if(!isRunner(e.type)){
       return '<div class="entry"><div class="entry-date">' + esc(e.title || e.type) + '</div><div class="entry-meta">' + fmtDay(e.date) + '</div></div>';
     }
     const done = setsDone(Object.assign({}, e.sets)), planned = e.sets.length;
     return '<div class="entry"><div class="entry-top"><div>' +
-        '<div class="entry-date">Strength &middot; ' + fmtDay(e.date) + '</div>' +
-        '<div class="entry-meta">' + (e.week ? "Week " + e.week + " &middot; " : "") + durLabel(Math.round((e.endedAt - e.startedAt) / 1000)) + ' &middot; ' + done + '/' + planned + ' sets</div></div>' +
+        '<div class="entry-date">' + RUNNER[e.type] + ' &middot; ' + fmtDay(e.date) + '</div>' +
+        '<div class="entry-meta">' + (e.week && !isBackType(e.type) ? "Week " + e.week + " &middot; " : "") + durLabel(Math.round((e.endedAt - e.startedAt) / 1000)) + ' &middot; ' + done + '/' + planned + ' sets</div></div>' +
         '<button class="del" data-act="del" data-id="' + e.id + '" aria-label="Delete entry">&times;</button></div>' +
       (done < planned ? '<div class="partial">Partial</div>' : "") +
       '<div class="lines">' + e.exercises.map(ex => '<div><span class="n">' + esc(ex.short || ex.name) + '</span><span>' + setSummary(e, ex) + '</span></div>').join("") + '</div>' +
@@ -1991,56 +2037,14 @@
         'Persistent storage: ' + (persisted === null ? "unknown" : persisted ? "granted" : "not granted") + '.</div>';
   }
 
-  /* ================= views: back ================= */
+  /* ================= views: back =================
+     Back strength and relief run on the strength runner (L.type "back" / "relief").
+     D.back.days holds the daily thigh check-in, keyed by date. */
   function BK(){
     if(!D.back || typeof D.back !== "object") D.back = { days: {} };
     if(!D.back.days || typeof D.back.days !== "object") D.back.days = {};
     return D.back;
   }
-  function bkSec(id, title, body, defOpen){
-    if(!S.bkOpen) S.bkOpen = {};
-    const open = id in S.bkOpen ? S.bkOpen[id] : !!defOpen;
-    return '<details class="bk" data-bk="' + id + '"' + (open ? " open" : "") + '><summary>' + title + '</summary><div class="bkbody">' + body + '</div></details>';
-  }
-  function bkEx(name, dose, how){
-    return '<div class="bkex"><div class="bkexh"><span class="rowname">' + name + '</span><span class="tag t-work">' + dose + '</span></div><div class="cue">' + how + '</div></div>';
-  }
-  function bkLevel(lv, sev, cls, txt){
-    return '<div class="bklv"><div class="bklvh"><span class="bklvn">' + lv + '</span><span class="sev ' + cls + '">' + sev + '</span></div><div class="cue">' + txt + '</div></div>';
-  }
-
-  function backFigure(){
-    const body = (y0, y1) => { const m = (y0 + y1) / 2; return 'M46 ' + y0 + 'L114 ' + y0 + 'Q120 ' + y0 + ' 120 ' + (y0 + 6) + 'Q116 ' + m + ' 120 ' + (y1 - 6) + 'Q120 ' + y1 + ' 114 ' + y1 + 'L46 ' + y1 + 'Q40 ' + y1 + ' 40 ' + (y1 - 6) + 'Q45 ' + m + ' 40 ' + (y0 + 6) + 'Q40 ' + y0 + ' 46 ' + y0 + 'Z'; };
-    const disc = (yt, yb, bx, cls) => '<path class="' + cls + '" d="M42 ' + yt + 'L118 ' + yt + 'Q' + bx + ' ' + (yt + yb) / 2 + ' 118 ' + yb + 'L42 ' + yb + 'Q34 ' + (yt + yb) / 2 + ' 42 ' + yt + 'Z"/>';
-    const post = y0 => '<path class="f-bone" d="M154 ' + (y0 + 2) + 'L180 ' + y0 + 'L226 ' + (y0 + 8) + 'Q233 ' + (y0 + 20) + ' 226 ' + (y0 + 32) + 'L180 ' + (y0 + 38) + 'L154 ' + (y0 + 40) + 'Z"/>';
-    const tops = [30, 90, 150, 210, 270];
-    const lab = (y, t, s, s2, cls) => '<line class="f-lead" x1="168" y1="' + y + '" x2="238" y2="' + y + '"/>' +
-      '<text class="f-t ' + (cls || "") + '" x="242" y="' + (y - 6) + '">' + t + '</text>' +
-      '<text class="f-s" x="242" y="' + (y + 9) + '">' + s + '</text>' + (s2 ? '<text class="f-s" x="242" y="' + (y + 23) + '">' + s2 + '</text>' : "");
-    return '<svg class="fig" viewBox="0 0 380 450" role="img" aria-label="Side view of the lumbar spine. The disc bulge and thick joints at L2-3 squeeze the right L3 nerve, which runs to the front of the thigh.">' +
-      '<text class="f-s" x="80" y="16" text-anchor="middle">FRONT</text><text class="f-s" x="195" y="16" text-anchor="middle">BACK</text>' +
-      '<rect class="f-fluid" x="121" y="24" width="32" height="362" rx="8"/>' +
-      '<path class="f-cauda" d="M137 24V385M142 24V385M147 24V385"/>' +
-      tops.map(post).join("") +
-      tops.map(y => '<path class="f-bone" d="' + body(y, y + 46) + '"/>').join("") +
-      '<path class="f-bone" d="M42 330L118 330Q124 362 112 396Q90 410 62 400Q46 370 42 330Z"/>' +
-      [["L1",53],["L2",113],["L3",173],["L4",233],["L5",293],["S1",370]].map(([t, y]) => '<text class="f-s" x="30" y="' + (y + 4) + '" text-anchor="end">' + t + '</text>').join("") +
-      disc(76, 90, 128, "f-disc") + disc(136, 150, 148, "f-bulge") + disc(196, 210, 138, "f-bulge2") + disc(256, 270, 142, "f-bulge") + disc(316, 330, 144, "f-bulge") +
-      '<ellipse class="f-facet" cx="160" cy="83" rx="7" ry="9"/><ellipse class="f-facet hot" cx="152" cy="143" rx="11" ry="12"/>' +
-      '<ellipse class="f-facet" cx="157" cy="203" rx="8" ry="10"/><ellipse class="f-facet hot" cx="153" cy="263" rx="11" ry="12"/><ellipse class="f-facet" cx="156" cy="323" rx="9" ry="10"/>' +
-      '<path class="f-nerve" d="M138 64C128 68 118 76 108 88M138 124C128 128 118 136 108 148M138 244C128 248 118 256 108 268"/>' +
-      '<path class="f-l5" d="M138 304C126 310 116 322 104 340"/>' +
-      '<path class="f-hurt" d="M133 24V178C130 184 120 194 104 214C82 244 52 288 24 352"/>' +
-      '<circle class="f-halo" cx="134" cy="143" r="13"/>' +
-      '<text class="f-s" x="12" y="420">Right L3 nerve to</text><text class="f-s" x="12" y="436">front of thigh, groin</text>' +
-      lab(50, "Nerve bundle", "in spinal canal") +
-      lab(143, "L2-3", "squeezes right", "L3 nerve", "hot") +
-      lab(203, "L3-4", "mild-moderate") +
-      lab(263, "L4-5", "severe, L5 nerves", "no symptoms") +
-      lab(323, "L5-S1", "severe side exits", "no symptoms") +
-      '</svg>';
-  }
-
   function backCheckin(){
     const bk = BK(), t = todayStr(), d = bk.days[t] || {};
     let scale = "";
@@ -2051,105 +2055,43 @@
       const h = e.lv == null ? 0 : Math.max(6, e.lv * 10);
       const tone = e.lv == null ? "" : e.lv >= 7 ? "r" : e.lv >= 4 ? "y" : "g";
       strip += '<div class="bkd' + (i === 0 ? " now" : "") + '"><div class="bkbar"><i class="' + tone + '" style="height:' + h + '%"></i></div>' +
-        '<div class="bkdot">' + (e.gave ? "&bull;" : "") + '</div><div class="bkwd">' + parseYmd(day).toLocaleDateString(undefined, { weekday: "narrow" }) + '</div></div>';
+        '<div class="bkdot">' + (e.gave ? "&bull;" : "") + '</div><div class="bkwd">' + WD[parseYmd(day).getDay()].slice(0, 1) + '</div></div>';
     }
     return '<div class="card"><div class="rowname">Thigh discomfort today</div><div class="cue">0 none, 10 worst. Tap again to clear.</div>' +
       '<div class="bkscale">' + scale + '</div>' +
-      '<button class="ghost' + (d.gave ? " sel warn2" : "") + '" style="width:100%;margin-top:10px" data-act="bkgave">' + (d.gave ? "Leg gave way today" : "Leg gave way today?") + '</button>' +
+      '<button class="ghost' + (d.gave ? " warn2" : "") + '" style="width:100%;margin-top:10px" data-act="bkgave">' + (d.gave ? "Leg gave way today" : "Leg gave way today?") + '</button>' +
       '<div class="bkstrip">' + strip + '</div>' +
-      '<div class="fine" style="margin-top:8px">Last 14 days. A dot means the leg gave way. Before prednisone you were at 7-8; on Dec 11 you were at 3-4. Watch for a climb as the dose tapers.</div></div>';
+      '<div class="fine" style="margin-top:8px">Last 14 days. A dot marks a day the leg gave way.</div></div>';
   }
-
   function backView(){
-    const status =
-      '<div class="note"><b>Working diagnosis:</b> the right L3 nerve is pinched at L2-3 by a disc bulge plus thickened ligament. That nerve serves the front of the thigh, the groin and the quadriceps, which fits both the discomfort and the leg giving way. Hip arthritis may add to it but is probably not the main cause.<div class="fine" style="margin-top:8px">MRI Dec 8, 2026 (SimonMed), read by Lee Hewett, MD. This page is a plain-language summary and plan, not medical advice. Your doctor and PT have the final say.</div></div>';
-
-    const report =
-      bkLevel("L1-2", "minor", "mild", "3 mm bulge, no narrowing.") +
-      bkLevel("L2-3", "the main one", "hi", "5 mm bulge, moderate narrowing of the canal, severe on the right side where the nerve runs down. Compresses the right L3 nerve. Endplate inflammation (Modic 1).") +
-      bkLevel("L3-4", "moderate", "mod", "4 mm bulge leaning right, moderate narrowing on both sides, mild narrowing of the right exit.") +
-      bkLevel("L4-5", "severe, quiet", "hi", "4 mm bulge, severe narrowing on both sides touching both L5 nerves. Endplate inflammation. L5 serves the outer shin and top of the foot, where you have no symptoms.") +
-      bkLevel("L5-S1", "severe, quiet", "hi", "5 mm bulge, severe narrowing of both exits, possibly touching the L5 nerves as they leave. Endplate inflammation. Also no symptoms there.") +
-      '<p class="fine"><b>Also:</b> worn, dried-out discs at every level; mild scoliosis curving left, peaking at L3 (12&deg;); small Schmorl&rsquo;s nodes (dents in the vertebrae, harmless); kidney cysts up to 11 mm, usually harmless, mention them to your primary doctor. Severe-looking findings with no symptoms are common at 60 and especially at old surgery levels. Treatment targets the level that explains the symptoms.</p>';
-
-    const plan =
-      '<ul>' +
-      '<li><b>Prednisone:</b> likely why you dropped from 7-8 to 3-4. It calms nerve inflammation. Symptoms can creep back as the dose tapers.</li>' +
-      '<li><b>Physical therapy:</b> finds the positions that ease the nerve, adds nerve glides, measures right vs left quad strength, checks the hip, and stages your return to sport.</li>' +
-      '<li><b>If it flares:</b> an epidural steroid injection aimed at right L2-3 is the usual next step. It does what the prednisone did, more precisely and for longer.</li>' +
-      '<li><b>EMG:</b> worth considering because of the leg giving way. It shows whether the nerve is irritated or actually losing function.</li>' +
-      '<li><b>Surgery:</b> only if strength is reduced or getting worse, or symptoms won&rsquo;t settle. Usually a limited decompression at L2-3.</li>' +
-      '</ul>' +
-      '<p class="eyebrow" style="margin-top:6px">Questions for the doctor</p><ul>' +
-      '<li>Is my right quad measurably weaker? Do I need an EMG?</li>' +
-      '<li>If symptoms return after the taper, an injection at right L2-3?</li>' +
-      '<li>How much is the hip contributing? Is a numbing test injection worth it?</li>' +
-      '<li>Should I watch for anything from the L4-5 and L5-S1 findings?</li>' +
-      '<li>Is there a flare plan I should carry to Alaska?</li>' +
-      '<li>If surgery ever comes up: why more than the L2-3 level?</li>' +
-      '</ul>';
-
-    const relief =
-      '<p class="fine" style="margin-top:0">2-3 times a day, about 5 minutes. Bending forward opens the narrowed area; these use that.</p>' +
-      bkEx("Knee hugs", "3 &times; 30s", "On your back, pull one knee then both toward your chest. Relax into it.") +
-      bkEx("Child&rsquo;s pose", "3 &times; 30s", "Kneel, sit back toward your heels, arms long in front. Pad the knees.") +
-      bkEx("Femoral nerve glide", "10 slow", "Lie on your left side. Bend the right knee while easing the hip back, then return. Gentle: a mild pull is fine, spreading tingling means back off.") +
-      bkEx("Hip flexor stretch", "2 &times; 30s / side", "Half-kneeling on a pad, tuck the pelvis under before leaning forward. Stretches the psoas, which attaches at L2-3.") +
-      bkEx("Easy walk", "10 min", "Short walks beat rest, including during a lock-up.");
-
-    const strength =
-      '<p class="fine" style="margin-top:0">3 times a week. Fits after the Alaska sessions. For preventing lock-ups, endurance beats max strength.</p>' +
-      bkEx("Curl-up (McGill)", "5 &times; 10s", "One knee bent, hands under the low back, lift head and shoulders a little. Neck still.") +
-      bkEx("Side plank", "3 &times; 20-30s / side", "Both sides. The scoliosis makes the two sides uneven; this evens them out.") +
-      bkEx("Bird dog", "6-8 / side, 5s hold", "On hands and knees, reach opposite arm and leg without arching.") +
-      bkEx("Dead bug", "8 / side", "Low back stays pressed down the whole time.") +
-      bkEx("Pallof press", "10 / side", "Band at chest height, press out and resist the twist. Good for winging.") +
-      bkEx("Suitcase carry", "3 &times; 30 m / hand", "Heavy weight in one hand, walk tall without leaning.") +
-      bkEx("Glute bridge", "2 &times; 12", "Squeeze the glutes, stop before the back arches.") +
-      bkEx("Right-leg check", "weekly", "10 slow step-downs or split squats per side, rail nearby. Note whether right matches left. This is your best sign the nerve is recovering.");
-
-    const avoid =
-      '<ul>' +
-      '<li>Loaded or end-range back arching: back-extension machine, supermans, long cobra holds, overhead pressing with an arched back.</li>' +
-      '<li>Heavy weight on the spine for now: back squats, heavy deadlifts.</li>' +
-      '<li>Heavy or repeated bending in the first hour after waking, when discs are most swollen.</li>' +
-      '<li>Long standing in an arched posture. Bend forward or sit to relieve it.</li>' +
-      '<li>Inversion table past about 30&deg;. Keep sessions at 1-3 min, with someone nearby while the leg is unreliable.</li>' +
-      '</ul>';
-
-    const acts =
-      '<div class="bkact"><b>SUP foil</b><span class="sev mod">ok, short</span><div class="cue">Standing paddling is forward-bent, which suits stenosis. Pumping tires the quads; stop when the legs tire, not when they&rsquo;re done.</div></div>' +
-      '<div class="bkact"><b>Wing foil</b><span class="sev mod">watch</span><div class="cue">Hanging back against the wing can arch the lower back. Notice whether long sessions bring on thigh symptoms.</div></div>' +
-      '<div class="bkact"><b>Tow foil</b><span class="sev hi">later</span><div class="cue">Faster, harder falls and landings. Wait until the leg hasn&rsquo;t given way for several weeks.</div></div>' +
-      '<div class="bkact"><b>Mountain bike</b><span class="sev mild">good</span><div class="cue">Forward-bent position opens the canal. Skip technical descents where a buckle means a crash.</div></div>' +
-      '<div class="bkact"><b>Gym / Alaska plan</b><span class="sev mild">good</span><div class="cue">Already spine-friendly: goblet squat to bench, split squats, step-downs, wall sits, dead bug, side plank. Keep a rail near step-downs and step-ups.</div></div>' +
-      '<p class="fine">On the water: easy conditions, near shore, not alone, helmet and impact vest.</p>';
-
-    const alaska =
-      '<p>Skiing keeps you bent forward, which favors stenosis. The real risk is the right quad giving out mid-run after a long day.</p>' +
-      '<p class="eyebrow" style="margin-top:6px">Checkpoint by mid-February</p><ul>' +
-      '<li>No giving way for 4+ weeks.</li>' +
-      '<li>Right-leg check matches the left.</li>' +
-      '<li>Discomfort mostly 0-2 and steady through the prednisone taper.</li>' +
-      '<li>Descent simulation holds form as well as before the flare.</li>' +
-      '</ul><p class="fine">If any of these are off, talk to the doctor and PT about timing an injection before the trip, and pace the first heli day.</p>';
-
-    const flags =
-      '<div class="alert"><b>Go to the ER now</b> for bladder or bowel changes, numbness in the groin or saddle area, or weakness that is getting worse fast or causing falls.</div>' +
-      '<p class="fine" style="margin-top:0">See the doctor soon if the discomfort spreads down the leg, turns into numbness, or the leg gives way more often.</p>';
-
+    const P = D.program, t = todayStr(), mon = mondayOf(t);
+    const did = (day, type) => D.log.some(e => e.date === day && e.type === type);
+    let week = "", nB = 0, nR = 0;
+    for(let i = 0; i < 7; i++){
+      const day = addDays(mon, i), b = did(day, "back"), r = did(day, "relief");
+      if(b) nB++; if(r) nR++;
+      week += '<div class="d7' + (day === t ? " now" : "") + '"><div class="wd">' + WD[parseYmd(day).getDay()] + '</div>' +
+        '<div class="dn">' + parseYmd(day).getDate() + '</div>' +
+        '<div class="mk ok">' + (b ? "B" : "") + (b && r ? "&middot;" : "") + (r ? "R" : "") + '</div></div>';
+    }
+    const nSets = key => buildStrength({}, key).steps.length;
+    const list = key => P.sessions[key].items.map(id => P.exercises[id] ? exRow(P.exercises[id]) : "").join("");
+    const recent = D.log.filter(e => e.type === "back" || e.type === "relief").slice(0, 5);
     return header() +
-      '<p class="eyebrow" style="margin-top:4px">Back</p>' + status +
+      '<div class="week7">' + week + '</div>' +
+      '<div class="sub" style="margin-top:10px">This week: back strength <b>' + nB + '</b> of ' + (P.sessions.back.perWeek || 3) +
+        ' &middot; relief on <b>' + nR + '</b> day' + (nR === 1 ? "" : "s") + '</div>' +
+      '<div style="height:14px"></div>' +
+      '<button class="primary" data-act="prepb" data-v="back">Strength &middot; ' + nSets("back") + ' sets</button>' +
+      '<div style="height:10px"></div>' +
+      '<button class="primary quiet" data-act="prepb" data-v="relief">Relief &middot; ' + nSets("relief") + ' sets</button>' +
       '<p class="eyebrow">Daily check-in</p>' + backCheckin() +
-      bkSec("fig", "The picture", backFigure() + '<p class="fine">My illustration of the radiologist&rsquo;s report. Red is the right L3 nerve; the circle marks where it&rsquo;s squeezed.</p>', true) +
-      bkSec("report", "What the MRI says", report) +
-      bkSec("plan", "Next steps", plan) +
-      bkSec("relief", "Daily relief moves", relief) +
-      bkSec("strength", "Strength 3&times; a week", strength) +
-      bkSec("avoid", "Avoid for now", avoid) +
-      bkSec("acts", "Your sports", acts) +
-      bkSec("alaska", "Alaska, Mar 13", alaska) +
-      bkSec("flags", "Warning signs", flags, true);
+      '<p class="eyebrow">Back strength &middot; <button class="elink" data-act="bkrest" data-v="back">rest ' + P.sessions.back.restSec + ' sec</button></p>' +
+      '<div class="card" style="padding-top:2px;padding-bottom:2px">' + list("back") + '</div>' +
+      '<p class="eyebrow">Relief routine &middot; <button class="elink" data-act="bkrest" data-v="relief">rest ' + P.sessions.relief.restSec + ' sec</button></p>' +
+      '<div class="card" style="padding-top:2px;padding-bottom:2px">' + list("relief") + '</div>' +
+      '<div class="fine">Tap a number to change it. Tap a name for how-to, substitutes and video.</div>' +
+      (recent.length ? '<p class="eyebrow">Recent</p>' + recent.map(entryHTML).join("") : "");
   }
 
   function tabbar(){
@@ -2270,10 +2212,6 @@
   }
 
   /* ================= events ================= */
-  document.addEventListener("toggle", e => {
-    const el = e.target;
-    if(el && el.dataset && el.dataset.bk){ if(!S.bkOpen) S.bkOpen = {}; S.bkOpen[el.dataset.bk] = el.open; }
-  }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act]");
     if(!el) return;
@@ -2379,7 +2317,12 @@
     else if(act === "prepoff"){ const id = el.dataset.id; S.prep.off[id] = !S.prep.off[id]; render(); }
     else if(act === "prepcancel"){ S.prep = null; render(); }
     else if(act === "ptseen"){ D.settings.ptCueSeen = true; persist(false); render(); }
-    else if(act === "start"){ if(S.prep.type === "descent") startDescent(S.prep.mode); else startStrength(S.prep.off); window.scrollTo(0, 0); }
+    else if(act === "start"){ if(S.prep.type === "descent") startDescent(S.prep.mode); else startStrength(S.prep.off, S.prep.type); window.scrollTo(0, 0); }
+    else if(act === "prepb"){ S.prep = { type: el.dataset.v, off: {}, how: null }; render(); window.scrollTo(0, 0); }
+    else if(act === "bkrest"){
+      const ss = D.program.sessions[el.dataset.v], v = askNumber(ss.name + ": rest between sets, in seconds", ss.restSec, 0, 180);
+      if(v !== undefined){ ss.restSec = Math.round(v); persist(); render(); }
+    }
     else if(act === "backup"){ saveBackup(); }
     else if(act === "copy"){ copyBackup(); }
     else if(act === "pasteopen"){ S.pasteOpen = !S.pasteOpen; render(); }
