@@ -114,13 +114,15 @@
   .d7 .wd{font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em;}
   .d7 .dn{font-family:var(--display); font-size:20px; font-weight:600; line-height:1.2;}
   .d7 .mk{font-family:var(--display); font-size:13px; font-weight:700; letter-spacing:.06em; height:16px;}
-  .mk.s{color:var(--signal);} .mk.d{color:var(--clockc);} .mk.ok{color:var(--work);}
+  .mk.s{color:var(--signal);} .mk.d{color:var(--clockc);} .mk.ok{color:var(--work);} .mk.b{color:var(--paper);}
 
   .banner{display:flex; align-items:center; gap:12px; background:#2A2410; border:1px solid #5A4A12; border-radius:14px; padding:12px 14px; margin-bottom:14px;}
   .banner .txt{flex:1; font-size:14px;}
   .banner button{font-weight:600; color:var(--signal); min-height:44px; padding:0 4px;}
   .alert{background:#2B1714; border:1px solid #6A2E24; border-radius:14px; padding:14px; margin-bottom:14px; font-size:14px;}
   .alert b{color:var(--danger);}
+  .hold{background:var(--slab); border:1px solid var(--signal); border-radius:14px; padding:14px; margin-bottom:14px; font-size:14px;}
+  .hold b{color:var(--signal);}
   .note{background:#14233A; border:1px solid #2C4468; border-radius:14px; padding:14px; font-size:14px; line-height:1.55;}
 
   /* plan */
@@ -295,7 +297,7 @@
 
   /* ================= constants ================= */
   const APP = "alaska-prep";
-  const SCHEMA = 4;               // bump when the shape of saved data changes, and add a migration
+  const SCHEMA = 5;               // bump when the shape of saved data changes, and add a migration
   const K = {
     data: "alaskaprep.v1.data",          // everything: settings, program, log
     live: "alaskaprep.v1.live",          // in-progress session
@@ -429,10 +431,67 @@
     if(force || !P.sessions.relief) P.sessions.relief = { name: "Relief routine", restSec: 10, items: ["r_kneehug","r_child","r_glide","r_hipflex"] };
   }
 
+  /* Plan from Dec 22, 2026: back days alternate with Alaska days, one session a day, 45 minutes at most.
+     Exercises dropped from the sessions stay in program.exercises. Used by migration 4 and by seed(). */
+  const PLAN2_EX = {
+    b_walk:     { id:"b_walk", name:"Easy bike or walk", short:"Warm-up", kind:"time", sides:1, sets:1, durationSec:300,
+                  cue:"Whichever feels better today, comfortable pace", progression:"none" },
+    r_tilt:     { id:"r_tilt", name:"Pelvic tilts", short:"Tilts", kind:"time", sides:1, sets:1, durationSec:30,
+                  cue:"Slow and small, comfortable range", progression:"none" },
+    r_knee1:    { id:"r_knee1", name:"Single knee to chest", short:"One knee", kind:"hold", sides:2, sets:1, holdSec:30,
+                  cue:"Other knee stays bent, foot on the floor. Gentle, never forced", progression:"none" },
+    r_kneehug:  { id:"r_kneehug", name:"Both knees to chest", short:"Both knees", kind:"hold", sides:1, sets:2, holdSec:30,
+                  cue:"Hands behind the thighs, relax into it", progression:"none" },
+    b_plank:    { id:"b_plank", name:"Knee plank", short:"Knee plank", kind:"hold", sides:1, sets:3, holdSec:30, holdMaxSec:60,
+                  cue:"Tailbone tucked, belly gently in, keep breathing", progression:"duration, up to 60 sec" },
+    b_deadbug:  { id:"b_deadbug", name:"Dead bug heel taps", short:"Heel taps", kind:"reps", sides:2, sets:2, reps:[6,6], load:null, repSec:4,
+                  cue:"Knees stay bent, tap one heel at a time. Head stays down", progression:"more reps, then a longer reach" },
+    b_birddog:  { id:"b_birddog", name:"Short bird dog", short:"Bird dog", kind:"reps", sides:2, sets:2, reps:[5,5], load:null, repSec:8,
+                  cue:"Short reach, hold 5 sec, no arching. One limb at a time is fine", progression:"arm and leg together, then a longer reach" },
+    b_sideplank:{ id:"b_sideplank", name:"Knee side plank", short:"Side plank", kind:"hold", sides:2, sets:2, holdSec:20,
+                  cue:"Knees down, straight line from head to knees, keep breathing", progression:"duration, toward 30 sec" },
+    b_bridge:   { id:"b_bridge", name:"Low glute bridge", short:"Bridge", kind:"reps", sides:1, sets:2, reps:[8,8], load:null, repSec:3,
+                  cue:"Only as high as comfortable, stop before the back arches", progression:"reps, toward 12" },
+    b_pallof:   { id:"b_pallof", name:"Pallof press", short:"Pallof", kind:"reps", sides:2, sets:2, reps:[8,8], load:null, repSec:3,
+                  cue:"Light band at chest height, press out and resist the twist", progression:"reps, then band tension" },
+    r_9090:     { id:"r_9090", name:"90-90 rest", short:"90-90", kind:"time", sides:1, sets:1, durationSec:600,
+                  cue:"On your back, calves on a chair, hips and knees bent to 90 degrees", progression:"none" }
+  };
+  const PLAN2_HOWTO = {
+    b_walk: [null, [["Do","Easy spin or walk. Enough to feel warm, not tired."],["Choose","Whichever is more comfortable today. If walking brings on the leg, use the bike."]]],
+    r_tilt: ["supine pelvic tilt exercise", [["Setup","On your back, knees bent, feet flat."],["Move","Gently flatten the low back toward the floor, then let it go. Slow and small."],["Keep","Breathe. No pushing with the legs."]]],
+    r_knee1: ["single knee to chest stretch", [["Setup","On your back, both knees bent, feet flat."],["Move","Bring one knee toward your chest with your hands behind the thigh. Hold, then switch."],["Keep","The other knee stays bent. Head stays on the floor."]]],
+    r_kneehug: ["double knee to chest stretch", [["Setup","On your back, knees bent."],["Move","Bring one knee up, then the other, hands behind the thighs. Relax and breathe."],["Keep","Head stays on the floor. Lower one leg at a time."]]],
+    b_plank: ["forearm plank on knees", [["Setup","Forearms on the floor, elbows under shoulders, knees down on a pad."],["Move","Tuck the tailbone, draw the belly gently in and lift into a straight line from head to knees. Hold."],["Keep","Breathe the whole time. Hips don't sag."],["Adjust","End the hold as soon as the back starts to arch."]]],
+    b_deadbug: ["dead bug heel taps", [["Setup","On your back, hips and knees at 90 degrees, arms toward the ceiling. Head on the floor."],["Move","Keep the knee bent and slowly lower one heel to tap the floor. Return and switch."],["Keep","Low back quiet, no arching."],["Adjust","Start with both feet on the floor and lift one at a time."]]],
+    b_birddog: ["bird dog exercise beginner", [["Setup","Hands under shoulders, knees under hips."],["Move","Slide one leg back a short way, or reach one arm. Hold 5 seconds, return, switch."],["Harder","Opposite arm and leg together, still a short reach."],["Keep","No arching or hip rotation."]]],
+    b_sideplank: ["side plank from knees", [["Setup","On your side, elbow under the shoulder, knees bent behind you."],["Move","Lift the hips into a straight line from head to knees. Hold and breathe."],["Keep","Hips stacked, not rolling forward."]]],
+    b_bridge: ["glute bridge physical therapy", [["Setup","On your back, knees bent, feet flat, hip width."],["Move","Squeeze the glutes and lift the hips a little way. Lower slowly."],["Keep","Stop before the low back arches. The work is in the glutes."]]],
+    b_pallof: ["pallof press", [["Setup","Light band anchored at chest height to your side. Stand side-on, feet hip width, hands at your chest."],["Move","Press straight out, pause, bring it back. Do one side's reps, then face the other way."],["Keep","Hips and shoulders square."]]],
+    r_9090: ["90 90 back relief position legs on chair", [["Setup","On your back, calves resting on a chair or couch, hips and knees bent to about 90 degrees."],["Do","Nothing. Relax and breathe until the timer ends."],["Why","It takes load off the low back. This is rest, not exercise."]]]
+  };
+  const PLAN_FROM = "2026-12-22";
+  function applyPlan2(P){
+    for(const id in PLAN2_EX){
+      const old = P.exercises[id], ex = clone(PLAN2_EX[id]), h = PLAN2_HOWTO[id];
+      ex.search = h[0]; ex.howto = clone(h[1]); ex.video = null;
+      if(old) for(const k of ["load", "video", "pt", "enabled"]) if(old[k] != null) ex[k] = old[k];   // the user's own settings
+      P.exercises[id] = ex;
+    }
+    P.sessions.strength.items = P.sessions.strength.items.filter(id => id !== "deadbug" && id !== "sideplank" && id !== "b_plank" && id !== "r_kneehug").concat("b_plank", "r_kneehug");
+    P.sessions.back = { name: "Back strength", restSec: 30, perWeek: 2,
+      items: ["b_walk","r_tilt","r_knee1","r_kneehug","b_deadbug","b_birddog","b_sideplank","b_plank","b_bridge","b_pallof"] };
+    P.sessions.relief = { name: "Easy back routine", restSec: 20, items: ["r_tilt","r_knee1","r_kneehug","b_plank","r_9090"] };
+    P.days = { strength: [1, 4], back: [2, 5], descent: [6] };
+    P.trainFrom = PLAN_FROM;                                  // nothing is planned, or missed, before this date
+    if(P.tripDate === "2027-03-13"){ P.weeks = 12; P.startDate = "2026-12-21"; }
+  }
+
   function seed(){
     const d = seedBase();
     addHowto(d.program.exercises);
     addBack(d.program);
+    applyPlan2(d.program);
     return d;
   }
   function seedBase(){
@@ -492,7 +551,13 @@
   const MIGRATIONS = {
     1: obj => { addHowto(obj.program.exercises); return obj; },     // how-to cards and video links
     2: obj => { addBack(obj.program); return obj; },               // back strength and relief sessions
-    3: obj => { addBack(obj.program, true); return obj; }          // back program trimmed to core + optional extras
+    3: obj => { addBack(obj.program, true); return obj; },         // back program trimmed to core + optional extras
+    4: obj => {                                                    // back days alternate with Alaska days
+      applyPlan2(obj.program);
+      if(!obj.back || typeof obj.back !== "object") obj.back = { days: {} };
+      obj.back.clearedOn = "2026-12-21";                           // older "gave way" marks predate the all-clear to train
+      return obj;
+    }
   };
   function migrate(obj){
     while(obj.schema < SCHEMA){
@@ -607,9 +672,10 @@
   }
   // What the schedule says for a given date. Missed sessions never roll forward.
   function plannedOn(s){
-    const st = statusOn(s);
+    const st = statusOn(s), wd = parseYmd(s).getDay(), P = D.program;
+    if(P.trainFrom && s < P.trainFrom) return null;
+    if((P.days.back || []).includes(wd)) return "back";       // back days carry on after the trip
     if(st.phase !== "block" && st.phase !== "taper") return null;
-    const wd = parseYmd(s).getDay(), P = D.program;
     if(P.days.strength.includes(wd)) return "strength";
     if(P.days.descent.includes(wd) && st.week >= P.sessions.descent.fromWeek) return "descent";
     return null;
@@ -752,7 +818,7 @@
 
   function saveLive(){ if(L) rawSet(K.live, JSON.stringify(L)); else rawDel(K.live); }
 
-  const RUNNER = { strength: "Strength", back: "Back strength", relief: "Back relief" };
+  const RUNNER = { strength: "Strength", back: "Back strength", relief: "Easy back routine" };
   const isRunner = t => t in RUNNER;
   const isBackType = t => t === "back" || t === "relief";
   function buildStrength(off, key = "strength"){
@@ -782,6 +848,8 @@
     });
     return t;
   }
+  const sessEst = key => estLabel(estimateSec(buildStrength(isBackType(key) ? backOff(key) : {}, key), isBackType(key) ? D.program.sessions[key].restSec : D.settings.restSec));
+  const MAX_SESSION_SEC = 45 * 60;
   const estLabel = sec => "~" + Math.max(1, Math.round(sec / 60)) + " min";
   const backOff = key => { const off = {}; for(const id of D.program.sessions[key].items){ const ex = D.program.exercises[id]; if(ex && ex.optional) off[id] = true; } return off; };
 
@@ -1071,15 +1139,46 @@
   }
 
   /* ================= views: today ================= */
+  // One question covers everything logged yesterday, sports included.
+  const nextDayOpen = date => D.log.filter(x => x.date === date && x.type !== "relief" && x.nextDay == null);
   function nextDayCard(){
     const y = addDays(todayStr(), -1);
-    const e = D.log.find(x => x.date === y && (x.type === "strength" || x.type === "descent") && x.nextDay == null);
-    if(!e) return "";
+    if(!nextDayOpen(y).length) return "";
+    const b = (v, txt) => '<button class="ghost" data-act="nd" data-date="' + y + '" data-v="' + v + '">' + txt + '</button>';
     return '<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px">' +
-      '<div style="font-weight:600">After yesterday&rsquo;s session: any unusual soreness or symptoms?</div>' +
-      '<button class="del" data-act="nd" data-id="' + e.id + '" data-v="skip" aria-label="Dismiss">&times;</button></div>' +
-      '<div class="btnrow"><button class="ghost" data-act="nd" data-id="' + e.id + '" data-v="ok">All normal</button>' +
-      '<button class="ghost" data-act="nd" data-id="' + e.id + '" data-v="off">Something&rsquo;s off</button></div></div>';
+      '<div style="font-weight:600">After yesterday&rsquo;s training: any new leg symptoms or unusual soreness?</div>' +
+      '<button class="del" data-act="nd" data-date="' + y + '" data-v="skip" aria-label="Dismiss">&times;</button></div>' +
+      '<div class="btnrow">' + b("ok", "All normal") + b("off", "Something&rsquo;s off") + '</div></div>';
+  }
+
+  /* ================= caution =================
+     "stop": the leg gave way. Stays until the user says a doctor has cleared training.
+     "easy": pain is up, or something was off the day after training. Clears by itself.
+     "hold": Aleve in the last two days can hide pain, so train as planned but don't increase. */
+  function caution(){
+    const days = BK().days, t = todayStr(), y = addDays(t, -1), clr = BK().clearedOn || "";
+    const gave = Object.keys(days).filter(d => days[d].gave && d > clr && d <= t).sort().pop();
+    if(gave) return { level: "stop", date: gave };
+    const day = days[t] && days[t].lv != null ? t : days[y] && days[y].lv != null ? y : null;
+    if(day){
+      const lv = days[day].lv, prev = [];
+      for(let i = 1; i <= 7; i++){ const e = days[addDays(day, -i)]; if(e && e.lv != null) prev.push(e.lv); }
+      const avg = prev.length >= 3 ? prev.reduce((a, x) => a + x, 0) / prev.length : null;
+      if(lv >= 5) return { level: "easy", why: "Leg pain is " + lv + " out of 10." };
+      if(lv >= 3 && avg != null && lv >= avg + 2) return { level: "easy", why: "Leg pain is " + lv + ", up from about " + Math.round(avg) + " over the past week." };
+    }
+    if(D.log.some(e => (e.date === y || e.date === addDays(t, -2)) && e.nextDay && e.nextDay.ok === false && dayNum(t) - dayNum(ymd(new Date(e.nextDay.at))) < 1))
+      return { level: "easy", why: "Something felt off after your last training day." };
+    if((days[t] && days[t].aleve) || (days[y] && days[y].aleve)) return { level: "hold" };
+    return null;
+  }
+  function cautionCard(c){
+    if(!c) return "";
+    if(c.level === "stop") return '<div class="alert"><b>Your leg gave way (' + fmtDay(c.date) + '). Stop training and call your doctor today.</b> ' +
+      'New or worsening weakness needs a prompt check. Numbness around the groin or saddle, or trouble with bladder or bowel: go to the emergency room.' +
+      '<div class="btnrow"><button class="ghost" data-act="bkclear">A doctor cleared me to train</button></div></div>';
+    if(c.level === "easy") return '<div class="hold"><b>Take it easy today.</b> ' + c.why + ' Do the easy back routine if it feels comfortable, or rest. If it keeps getting worse or spreads, call your doctor.</div>';
+    return '<div class="hold"><b>No increases today.</b> Aleve in the last two days can hide pain. Train as planned.</div>';
   }
 
   function todayView(){
@@ -1092,28 +1191,23 @@
     else if(st.phase === "done") status = 'Block finished';
     else status = 'Trip day has passed';
 
-    const planned = plannedOn(t);
-    const doneStrength = loggedOn(t, "strength");
-    let body;
-    if(planned === "strength" && !doneStrength){
-      body = '<button class="primary" data-act="prep">Start strength</button>';
-    } else if(planned === "strength"){
-      body = '<div class="sub" style="margin-top:0"><span style="color:var(--work)">&#10003; Done.</span> Nice work.</div>';
-    } else if(planned === "descent" && !loggedOn(t, "descent")){
-      body = '<button class="primary" data-act="prepd">Start descent</button>';
-    } else if(planned === "descent"){
-      body = '<div class="sub" style="margin-top:0"><span style="color:var(--work)">&#10003; Done.</span> Nice work.</div>';
-    } else {
-      body = '<div class="sub" style="margin-top:0">' + (st.phase === "before"
-        ? "Pump foiling, MTB, easy aerobic work and ski days all go in the log."
-        : "Easy aerobic work, foiling, MTB or a ski day all go in the log.") + '</div>' +
-        '<button class="primary quiet" data-act="aopen" style="margin-top:12px">Log activity</button>';
+    const planned = plannedOn(t), c = caution(), stop = c && c.level === "stop", easy = c && c.level === "easy";
+    const START = { strength: ["prep", "Start"], descent: ["prepd", "Start descent"], back: ["prepb", "Start"], relief: ["prepb", "Easy routine"] };
+    const startBtn = (type, cls) => '<button class="' + cls + '" data-act="' + START[type][0] + '" data-v="' + type + '">' + START[type][1] +
+      (type === "descent" ? "" : ' &middot; ' + sessEst(type)) + '</button>';
+    const DONE = '<div class="sub" style="margin-top:0"><span style="color:var(--work)">&#10003; Done.</span> That&rsquo;s it for today.</div>';
+    let body, title;
+    if(stop){ title = "No training today"; body = ""; }
+    else if(planned && loggedOn(t, planned)){ title = P.sessions[planned].name; body = DONE; }
+    else if(easy || !planned){
+      title = "Easy day";
+      body = loggedOn(t, "relief") ? DONE : startBtn("relief", "primary" + (easy ? "" : " quiet"));
     }
-    const extra = '<div style="display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px">' +
-      (planned !== "strength" ? '<button class="link" data-act="prep">Strength session anyway</button>' : "") +
-      (planned !== "descent" ? '<button class="link" data-act="prepd">Descent session anyway</button>' : "") +
-      (planned ? '<button class="link" data-act="aopen">Log an activity</button>' : "") + '</div>';
-    const title = planned ? P.sessions[planned].name : (st.phase === "before" ? "No program yet" : "Rest day");
+    else { title = planned === "strength" ? "Alaska strength" : P.sessions[planned].name; body = startBtn(planned, "primary"); }
+    const other = ["strength", "back", "descent"].filter(x => x !== planned || easy).map(x =>
+      '<button class="link" data-act="' + START[x][0] + '" data-v="' + x + '">' + { strength: "Alaska strength", back: "Back strength", descent: "Descent" }[x] + '</button>').join("");
+    const extra = '<div style="display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px">' + (stop ? "" : other) +
+      '<button class="link" data-act="aopen">Log an activity</button></div>';
 
     let days = "";
     for(let i = 0; i < 7; i++){
@@ -1121,17 +1215,18 @@
       days += '<div class="d7 ' + (i === 0 ? "now" : "") + '">' +
         '<div class="wd">' + WD[parseYmd(d).getDay()] + '</div>' +
         '<div class="dn">' + parseYmd(d).getDate() + '</div>' +
-        '<div class="mk ' + (did ? "ok" : p === "strength" ? "s" : p === "descent" ? "d" : "") + '">' +
-          (did ? "&#10003;" : p === "strength" ? "STR" : p === "descent" ? "DSC" : "") + '</div></div>';
+        '<div class="mk ' + (did ? "ok" : p === "strength" ? "s" : p === "descent" ? "d" : p === "back" ? "b" : "") + '">' +
+          (did ? "&#10003;" : p === "strength" ? "STR" : p === "descent" ? "DSC" : p === "back" ? "BCK" : "") + '</div></div>';
     }
 
-    return header() + problemAlert() + backupBanner() + missedFlag(C) + nextDayCard() +
+    return header() + problemAlert() + backupBanner() + cautionCard(c) + (c && c.level !== "hold" ? "" : missedFlag(C)) + nextDayCard() +
       '<div class="count">' + Math.max(0, st.toTrip) + '<small>days</small></div>' +
       '<div class="sub">to Alaska &middot; ' + fmtLong(P.tripDate) + '</div>' +
       '<div class="status">' + status + '</div>' +
       '<p class="eyebrow">Today</p>' +
       '<div class="card"><div class="muted" style="font-size:13px">' + fmtDay(t) + '</div>' +
         '<div class="todayname" style="margin:6px 0 14px">' + esc(title) + '</div>' + body + extra + '</div>' +
+      '<p class="eyebrow">Daily check-in</p>' + backCheckin(false) +
       '<p class="eyebrow">Next 7 days</p><div class="week7">' + days + '</div>';
   }
 
@@ -1159,7 +1254,7 @@
         '<div class="cue">' + esc(ex.cue) + '</div></div>' + qButton(id) + '</div>' +
         (S.prep.how === id ? howtoPanel(ex, true) : "") + '</div>';
     }).join("");
-    return header() +
+    return header() + cautionCard(caution()) +
       promptCards(descentPrompts(mode)) +
       '<p class="eyebrow" style="margin-top:0">Descent simulation</p>' +
       '<div class="btnrow" style="margin-top:0">' +
@@ -1201,12 +1296,13 @@
       'Sharp pain, pain in the knee or back joint itself, or pain or tingling that travels down a leg is not. Stop that exercise, ' +
       'mark it in the log, and skip it until it settles or a PT has looked at it.' +
       '<div class="btnrow"><button class="ghost" data-act="ptseen">Got it, don&rsquo;t show again</button></div></div>';
-    return header() + ptCue +
+    return header() + cautionCard(caution()) + ptCue +
       (back ? "" : promptCards(strengthPrompts())) +
-      '<p class="eyebrow" style="margin-top:0">' + (back ? P.sessions[key].name : "Strength session") + (b.taper ? " &middot; taper, one fewer set" : "") + '</p>' +
+      '<p class="eyebrow" style="margin-top:0">' + (back ? P.sessions[key].name : "Alaska strength") + (b.taper ? " &middot; taper, one fewer set" : "") + '</p>' +
       '<div class="card" style="padding-top:2px;padding-bottom:2px">' + rows + '</div>' +
       '<div class="fine">Untick anything you want to leave out today. Rest ' + restSec + ' sec between sets. ' +
-        (back ? "Stop an exercise if thigh symptoms spread or the right leg feels weaker, and mark it as pain." : "Finish each set with about two good reps left.") + '</div>' +
+        (back ? "" : "Finish each set with about two good reps left. ") + STOP_CUE + '</div>' +
+      (est > MAX_SESSION_SEC ? '<div class="warnline">Over 45 minutes. Untick something.</div>' : "") +
       '<div style="height:16px"></div>' +
       '<button class="primary" data-act="start"' + (b.steps.length ? "" : " disabled") + '>Start &middot; ' + estLabel(est) + '</button>' +
       '<div class="fine" style="text-align:center;margin-top:8px">' + b.steps.length + ' sets &middot; estimate updates as you tick</div>' +
@@ -1267,12 +1363,14 @@
     const q = ex.orig ? ex.name : ex.search;
     return q ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) : null;
   }
+  const STOP_CUE = "Stop an exercise if leg pain increases or spreads, or you notice new numbness or weakness, and mark it as pain.";
   function howtoPanel(ex, closable){
     const steps = ex.howto || [];
     const url = videoURL(ex);
     return '<div class="howto">' +
       (ex.orig ? '<div class="fine" style="margin:0 0 8px">These notes describe the original exercise, ' + esc(ex.orig) + '.</div>' : "") +
       steps.map(([k, v]) => '<div class="hrow"><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>').join("") +
+      '<div class="hrow"><b>Stop</b><span>If leg pain increases or spreads, or you notice new numbness or weakness.</span></div>' +
       (steps.length ? "" : '<div class="muted" style="font-size:14px">No how-to notes for this one.</div>') +
       '<div class="btnrow">' +
         (url ? '<a class="ghost" href="' + esc(url) + '" target="_blank" rel="noopener">' + (ex.video ? "Watch video" : "Find a video") + '</a>' : "") +
@@ -1425,9 +1523,10 @@
         : '<div class="exsub">' + n + ' of ' + L.steps.length + ' sets &middot; ' + mins + ' min</div>') +
       '<div class="fbq"><div class="q">Overall effort</div><div class="h">1 easy, 10 maximal</div>' + scale("effort", 1) + '</div>' +
       (isBackType(L.type)
-        ? '<div class="fbq"><div class="q">Thigh discomfort</div><div class="h">0 none</div>' + scale("thigh", 0) + '</div>'
+        ? ""
         : '<div class="fbq"><div class="q">Leg muscle fatigue</div><div class="h">1 fresh, 10 wrecked</div>' + scale("fatigue", 1) + '</div>' +
           '<div class="fbq"><div class="q">Knee discomfort</div><div class="h">0 none</div>' + scale("knee", 0) + '</div>') +
+      '<div class="fbq"><div class="q">Leg pain, thigh or below</div><div class="h">0 none. Nerve-type pain, not tired muscles</div>' + scale("thigh", 0) + '</div>' +
       '<div class="fbq"><div class="q">Back discomfort</div><div class="h">0 none</div>' + scale("back", 0) + '</div>' +
       '<div class="fbq"><div class="q">Notes</div><textarea class="notes" id="fbnotes" placeholder="Anything worth remembering">' + esc(L.fb.notes || "") + '</textarea></div>' +
       '<div style="height:14px"></div><button class="primary" data-act="savesess">Save to log</button>' +
@@ -1523,7 +1622,7 @@
     const entry = { id: a.id || uid(), type: "activity", kind: a.kind, date: a.date || todayStr(), v,
       breath: a.breath, legs: a.legs, notes: (a.notes || "").trim(), createdAt: a.createdAt || Date.now() };
     const i = D.log.findIndex(x => x.id === entry.id);
-    if(i >= 0) D.log[i] = entry; else D.log.unshift(entry);
+    if(i >= 0){ if(D.log[i].nextDay) entry.nextDay = D.log[i].nextDay; D.log[i] = entry; } else D.log.unshift(entry);
     persist();
     S.act = null; S.view = "log"; toast("Saved"); render(); window.scrollTo(0, 0);
   }
@@ -1690,27 +1789,29 @@
       weeks.push({ w, from, to, cur: w === st.week && st.phase !== "after",
         sP: countPlanned(from, to, "strength"), sD: countLogged(from, to, "strength"),
         dP: countPlanned(from, to, "descent"), dD: countLogged(from, to, "descent"),
+        bP: countPlanned(from, to, "back"), bD: countLogged(from, to, "back"),
         part: D.log.filter(e => e.date >= from && e.date <= to && isPartial(e)).length,
         acts: D.log.filter(e => e.type === "activity" && e.date >= from && e.date <= to) });
     }
     const past = weeks.filter(x => !x.cur);
     const sum = f => past.reduce((a, x) => a + f(x), 0);
     const from14 = addDays(t, -13);
-    const missed = Math.max(0, countPlanned(from14 < P.startDate ? P.startDate : from14, addDays(t, -1), "strength") - countLogged(from14, t, "strength"));
+    const missed = st.phase === "after" ? 0 : Math.max(0, countPlanned(from14 < P.startDate ? P.startDate : from14, addDays(t, -1), "strength") - countLogged(from14, t, "strength"));
     return { weeks, cur: weeks.find(x => x.cur) || null,
-      tot: { sD: sum(x => Math.min(x.sD, x.sP)), sP: sum(x => x.sP), dD: sum(x => Math.min(x.dD, x.dP)), dP: sum(x => x.dP), part: sum(x => x.part) },
+      tot: { sD: sum(x => Math.min(x.sD, x.sP)), sP: sum(x => x.sP), dD: sum(x => Math.min(x.dD, x.dP)), dP: sum(x => x.dP), bD: sum(x => Math.min(x.bD, x.bP)), bP: sum(x => x.bP), part: sum(x => x.part) },
       missed };
   }
   const missedFlag = C => C && C.missed >= 2
     ? '<div class="alert" style="margin-bottom:14px"><b>' + C.missed + ' strength sessions missed in the last 14 days.</b> Do your next scheduled session as planned. Don&rsquo;t double up to catch up.</div>' : "";
   function weekCounts(x){
-    return "Strength " + x.sD + "/" + x.sP + (x.dP || x.dD ? " &middot; Descent " + x.dD + "/" + x.dP : "");
+    return "Alaska " + x.sD + "/" + x.sP + " &middot; Back " + x.bD + "/" + x.bP + (x.dP || x.dD ? " &middot; Descent " + x.dD + "/" + x.dP : "");
   }
 
   /* ================= progression prompts =================
      Offered, never applied silently. Nothing in weeks 1-2 or the taper. No increase after pain,
      a form flag or an incomplete set; only "make easier" or "keep". */
-  const sessionPain = e => { const f = e.feedback || {}; return (f.knee != null && f.knee >= 3) || (f.back != null && f.back >= 3); };
+  const sessionPain = e => { const f = e.feedback || {}; return (f.knee != null && f.knee >= 3) || (f.back != null && f.back >= 3) ||
+    (f.thigh != null && f.thigh >= 3) || !!(e.nextDay && e.nextDay.ok === false); };
   function askLoad(ex, label, pre){
     const raw = prompt(ex.name + ": " + label + " in " + D.settings.units, pre);
     if(raw === null) return false;
@@ -1731,8 +1832,14 @@
     if(ex.load != null) return { label: "more weight", apply: () => askLoad(ex, "new weight", ex.load) };
     return { label: repsLabel([ex.reps[0] + 2, ex.reps[1] + 2]) + " reps", apply: () => { ex.reps = [ex.reps[0] + 2, ex.reps[1] + 2]; return true; } };
   }
+  // Increases need the last two Alaska sessions to have gone well, not just one.
+  function readyToProgress(){
+    const last = D.log.filter(e => e.type === "strength" || e.type === "descent").sort(byWhenDesc).slice(0, 2);
+    return !caution() && last.length === 2 && !last.some(sessionPain);
+  }
   function strengthPrompts(){
-    const P = D.program, st = statusOn(todayStr()), out = [];
+    const P = D.program, st = statusOn(todayStr()), out = [], held = !readyToProgress(),
+      room = estimateSec(buildStrength({}, "strength"), D.settings.restSec) + 180 <= MAX_SESSION_SEC;      // an extra set must still fit in 45 minutes
     if(st.phase !== "block" || st.week < 3) return out;
     const firstFour = P.sessions.strength.items.filter(id => P.exercises[id] && P.exercises[id].kind === "reps").slice(0, 4);
     for(const id of P.sessions.strength.items){
@@ -1749,15 +1856,15 @@
       const complete = sets.every(x => !x.skipped && sides.every(k => x.parts[k]));
       const down = easierOf(ex);
       if(pain || form || !complete){
-        const why = flaggedPain ? "Pain was flagged" : pain ? "Knee or back discomfort was 3 or more" : form ? "Form slipped on a set" : "Not every set was completed";
-        if(down) out.push({ key: id, basis: e.id, name: ex.name, kind: "ease", reason: why + " last session, so no increase.", down });
+        const why = flaggedPain ? "Pain was flagged" : pain ? "Discomfort was 3 or more, or something was off the next day" : form ? "Form slipped on a set" : "Not every set was completed";
+        if(down) out.push({ key: id, basis: e.id, name: ex.name, kind: "ease", reason: why + ". No increase after the last session.", down });
         continue;
       }
       let up = null, reason = "";
       if(ex.kind === "reps"){
         const target = sets[0].target || ex.reps, reps = done.flatMap(x => sides.map(k => x.parts[k].reps));
         if(st.week <= 4){
-          if(firstFour.includes(id) && ex.sets < 3 && reps.every(r => r >= target[0])){
+          if(room && firstFour.includes(id) && ex.sets < 3 && reps.every(r => r >= target[0])){
             up = { label: "add a third set", apply: () => { ex.sets = 3; return true; } }; reason = "Weeks 3 and 4: every set done with good form.";
           }
         } else if(reps.every(r => r >= target[1])){
@@ -1765,9 +1872,9 @@
         }
       } else if(ex.kind === "hold"){
         const tgt = sets[0].target || ex.holdSec, holds = done.flatMap(x => sides.map(k => x.parts[k].holdSec));
-        if(holds.every(h => h >= tgt)){ up = { label: (ex.holdSec + 5) + "s hold", apply: () => { ex.holdSec += 5; return true; } }; reason = "Every hold was completed."; }
+        if(holds.every(h => h >= tgt) && !(ex.holdMaxSec && ex.holdSec >= ex.holdMaxSec)){ up = { label: (ex.holdSec + 5) + "s hold", apply: () => { ex.holdSec += 5; return true; } }; reason = "Every hold was completed."; }
       }
-      if(up) out.push({ key: id, basis: e.id, name: ex.name, kind: "up", reason, up, down });
+      if(up && !held) out.push({ key: id, basis: e.id, name: ex.name, kind: "up", reason, up, down });
     }
     return out;
   }
@@ -1783,8 +1890,8 @@
     const lbl = v => mode === "circuit" ? secLabel(v) + " blocks" : secLabel(v) + " total";
     const down = c[fld] - step >= minV ? { label: lbl(c[fld] - step), apply: () => { c[fld] -= step; return true; } } : null;
     const name = "Descent " + mode;
-    if(sessionPain(e)) return down ? [{ key, basis: e.id, name, kind: "ease", reason: "Knee or back discomfort was 3 or more last time, so no increase.", down }] : [];
-    if(e.completed && e.formBrokeAt == null) return [{ key, basis: e.id, name, kind: "up", reason: "Form held for the whole session last time. Longer comes before harder.",
+    if(sessionPain(e)) return down ? [{ key, basis: e.id, name, kind: "ease", reason: "Discomfort was 3 or more, or something was off the next day. No increase.", down }] : [];
+    if(e.completed && e.formBrokeAt == null && readyToProgress()) return [{ key, basis: e.id, name, kind: "up", reason: "Form held for the whole session last time. Longer comes before harder.",
       up: { label: lbl(c[fld] + step), apply: () => { c[fld] += step; return true; } }, down }];
     return [];
   }
@@ -1814,7 +1921,7 @@
         (x.part ? ' &middot; ' + x.part + ' partial' : "") + '</span></div>').join("");
       comp = missedFlag(C) + '<div class="card">' +
         (C.cur ? '<div class="rowname">This week: ' + weekCounts(C.cur) + '</div>' : "") +
-        (C.tot.sP ? '<div class="cue">Through last week: strength ' + C.tot.sD + ' of ' + C.tot.sP + (C.tot.dP ? ', descent ' + C.tot.dD + ' of ' + C.tot.dP : "") +
+        (C.tot.sP ? '<div class="cue">Through last week: Alaska strength ' + C.tot.sD + ' of ' + C.tot.sP + ', back ' + C.tot.bD + ' of ' + C.tot.bP + (C.tot.dP ? ', descent ' + C.tot.dD + ' of ' + C.tot.dP : "") +
           (C.tot.part ? ', ' + C.tot.part + ' partial' : "") + '.</div>' : "") +
         '<div style="margin-top:8px">' + rows + '</div>' +
         '<div class="cue" style="margin-top:6px">' + actLine + '</div></div>';
@@ -1871,7 +1978,7 @@
 
   /* ================= views: plan ================= */
   function dayButtons(kind){
-    const on = D.program.days[kind];
+    const on = D.program.days[kind] || [];
     let h = "";
     for(const wd of [1,2,3,4,5,6,0]){
       h += '<button class="day ' + (on.includes(wd) ? "on" : "") + (kind === "descent" ? " dsc" : "") +
@@ -1934,12 +2041,14 @@
           '<select data-chg="weeks">' + wkOpts + '</select></div>' +
         '<div class="field"><div><div class="lab">Start</div><div class="hint">Last ' + P.taperDays + ' days before the trip are taper</div></div>' +
           '<input type="date" data-chg="start" value="' + P.startDate + '"></div>' +
-        '<div style="padding-top:12px"><div class="lab" style="font-weight:600;font-size:15px">Strength days</div>' + dayButtons("strength") +
+        '<div style="padding-top:12px"><div class="lab" style="font-weight:600;font-size:15px">Alaska strength days</div>' + dayButtons("strength") +
           (gap ? '<div class="warnline">' + gap + '</div>' : "") + '</div>' +
+        '<div style="border-top:1px solid var(--line); padding-top:12px"><div class="lab" style="font-weight:600;font-size:15px">Back strength days</div>' +
+          '<div class="hint muted" style="font-size:12px">Any day left over is an easy day</div>' + dayButtons("back") + '</div>' +
         '<div style="border-top:1px solid var(--line); padding-top:12px"><div class="lab" style="font-weight:600;font-size:15px">Descent simulation day</div>' +
           '<div class="hint muted" style="font-size:12px">Starts in week ' + P.sessions.descent.fromWeek + '</div>' + dayButtons("descent") + '</div>' +
       '</div>' +
-      '<p class="eyebrow">Strength session</p>' +
+      '<p class="eyebrow">Alaska strength session</p>' +
       '<div class="card" style="padding-top:2px; padding-bottom:2px">' + strength + '</div>' +
       '<div class="fine">Tap any value to change it. Tap an exercise name to leave it out, substitute it or mark it reviewed by a PT. ' +
         'Rest between sets: <button class="tag t-time" data-act="editrest">' + D.settings.restSec + ' sec</button></div>' +
@@ -1977,7 +2086,7 @@
   }
   function fbHTML(e){
     const fb = e.feedback || {};
-    const fbBits = [["Effort", fb.effort], ["Fatigue", fb.fatigue], ["Knee", fb.knee], ["Thigh", fb.thigh], ["Back", fb.back]]
+    const fbBits = [["Effort", fb.effort], ["Fatigue", fb.fatigue], ["Knee", fb.knee], ["Leg pain", fb.thigh], ["Back", fb.back]]
       .filter(([, v]) => v != null).map(([k, v]) => k + " <b>" + v + "</b>").join(" &middot; ");
     const nd = e.nextDay ? (e.nextDay.ok ? "Next day: all normal" : e.nextDay.skipped ? "" : "Next day: " + esc(e.nextDay.note || "something off")) : "";
     return (fbBits ? '<div class="entry-meta" style="margin-top:8px">' + fbBits + '</div>' : "") +
@@ -2003,7 +2112,7 @@
           '<div class="entry-meta">' + actSummary(e) + '</div></div>' +
           '<button class="link" data-act="aedit" data-id="' + e.id + '" style="padding:4px 0;min-height:36px">Edit</button></div>' +
         (r ? '<div class="entry-meta" style="margin-top:6px">' + r + '</div>' : "") +
-        (e.notes ? '<div style="font-size:14px;margin-top:6px">' + esc(e.notes) + '</div>' : "") + '</div>';
+        (e.notes ? '<div style="font-size:14px;margin-top:6px">' + esc(e.notes) + '</div>' : "") + fbHTML(e) + '</div>';
     }
     if(!isRunner(e.type)){
       return '<div class="entry"><div class="entry-date">' + esc(e.title || e.type) + '</div><div class="entry-meta">' + fmtDay(e.date) + '</div></div>';
@@ -2073,7 +2182,7 @@
     if(!D.back.days || typeof D.back.days !== "object") D.back.days = {};
     return D.back;
   }
-  function backCheckin(){
+  function backCheckin(full){
     const bk = BK(), t = todayStr(), d = bk.days[t] || {};
     let scale = "";
     for(let n = 0; n <= 10; n++) scale += '<button class="' + (d.lv === n ? "on" : "") + '" data-act="bklv" data-v="' + n + '">' + n + '</button>';
@@ -2085,11 +2194,20 @@
       strip += '<div class="bkd' + (i === 0 ? " now" : "") + '"><div class="bkbar"><i class="' + tone + '" style="height:' + h + '%"></i></div>' +
         '<div class="bkdot">' + (e.gave ? "&bull;" : "") + '</div><div class="bkwd">' + WD[parseYmd(day).getDay()].slice(0, 1) + '</div></div>';
     }
-    return '<div class="card"><div class="rowname">Thigh discomfort today</div><div class="cue">0 none, 10 worst. Tap again to clear.</div>' +
+    return '<div class="card"><div class="rowname">Leg pain today</div><div class="cue">0 none, 10 worst. Before Aleve if you can.</div>' +
       '<div class="bkscale">' + scale + '</div>' +
-      '<button class="ghost' + (d.gave ? " warn2" : "") + '" style="width:100%;margin-top:10px" data-act="bkgave">' + (d.gave ? "Leg gave way today" : "Leg gave way today?") + '</button>' +
-      '<div class="bkstrip">' + strip + '</div>' +
-      '<div class="fine" style="margin-top:8px">Last 14 days. A dot marks a day the leg gave way.</div></div>';
+      '<div class="btnrow"><button class="ghost' + (d.aleve ? " sel" : "") + '" data-act="bkaleve">' + (d.aleve ? "&#10003; " : "") + 'Took Aleve</button>' +
+      '<button class="ghost' + (d.gave ? " warn2" : "") + '" data-act="bkgave">' + (d.gave ? "&#10003; " : "") + 'Leg gave way</button></div>' +
+      (full ? '<div class="bkstrip">' + strip + '</div>' + backTrend() : "") + '</div>';
+  }
+  // Last 7 days. Days without an entry are left out, never counted as zero.
+  function backTrend(){
+    const days = BK().days, t = todayStr(), avg = a => a.length ? (Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10) : null;
+    const span = from => { const o = []; for(let i = from; i < from + 7; i++){ const e = days[addDays(t, -i)]; if(e) o.push(e); } return o; };
+    const lv = a => a.filter(e => e.lv != null).map(e => e.lv), now = span(0), a = avg(lv(now)), b = avg(lv(span(7)));
+    return '<div class="fine" style="margin-top:8px">' + (a == null ? "No entries in the last 7 days." :
+      'Last 7 days: average <b>' + a + '</b>' + (b == null ? "" : ', was ' + b + ' the week before') + ' &middot; Aleve on ' + now.filter(e => e.aleve).length + ' of ' + now.length + ' logged days.') +
+      ' A dot marks a day the leg gave way.</div>';
   }
   function backView(){
     const P = D.program, t = todayStr(), mon = mondayOf(t);
@@ -2100,24 +2218,27 @@
       if(b) nB++; if(r) nR++;
       week += '<div class="d7' + (day === t ? " now" : "") + '"><div class="wd">' + WD[parseYmd(day).getDay()] + '</div>' +
         '<div class="dn">' + parseYmd(day).getDate() + '</div>' +
-        '<div class="mk ok">' + (b ? "B" : "") + (b && r ? "&middot;" : "") + (r ? "R" : "") + '</div></div>';
+        '<div class="mk ok">' + (b ? "B" : "") + (b && r ? "&middot;" : "") + (r ? "E" : "") + '</div></div>';
     }
     const est = key => estLabel(estimateSec(buildStrength(backOff(key), key), P.sessions[key].restSec));
     const rowsOf = (key, opt) => P.sessions[key].items.filter(id => P.exercises[id] && !!P.exercises[id].optional === opt).map(id => exRow(P.exercises[id])).join("");
     const list = key => rowsOf(key, false) + (rowsOf(key, true) ? '<div class="eyebrow" style="margin:16px 0 4px">Extras &middot; off unless ticked</div>' + rowsOf(key, true) : "");
     const recent = D.log.filter(e => e.type === "back" || e.type === "relief").slice(0, 5);
-    return header() +
+    const c = caution(), stop = c && c.level === "stop";
+    return header() + cautionCard(c) + nextDayCard() +
       '<div class="week7">' + week + '</div>' +
       '<div class="sub" style="margin-top:10px">This week: back strength <b>' + nB + '</b> of ' + (P.sessions.back.perWeek || 3) +
-        ' &middot; relief on <b>' + nR + '</b> day' + (nR === 1 ? "" : "s") + '</div>' +
+        ' &middot; easy routine on <b>' + nR + '</b> day' + (nR === 1 ? "" : "s") + '</div>' +
       '<div style="height:14px"></div>' +
-      '<button class="primary" data-act="prepb" data-v="back">Strength &middot; ' + est("back") + '</button>' +
+      (stop ? "" : '<button class="primary" data-act="prepb" data-v="back">Back strength &middot; ' + est("back") + '</button>' +
       '<div style="height:10px"></div>' +
-      '<button class="primary quiet" data-act="prepb" data-v="relief">Relief &middot; ' + est("relief") + '</button>' +
-      '<p class="eyebrow">Daily check-in</p>' + backCheckin() +
+      '<button class="primary quiet" data-act="prepb" data-v="relief">Easy routine &middot; ' + est("relief") + '</button>') +
+      '<p class="eyebrow">Daily check-in</p>' + backCheckin(true) +
+      '<div class="note" style="margin-top:12px"><b>Get medical help, don&rsquo;t train.</b> New leg weakness or buckling: call your doctor today. ' +
+        'Numbness around the groin or saddle, or trouble with bladder or bowel: emergency room.</div>' +
       '<p class="eyebrow">Back strength &middot; <button class="elink" data-act="bkrest" data-v="back">rest ' + P.sessions.back.restSec + ' sec</button></p>' +
       '<div class="card" style="padding-top:2px;padding-bottom:2px">' + list("back") + '</div>' +
-      '<p class="eyebrow">Relief routine &middot; <button class="elink" data-act="bkrest" data-v="relief">rest ' + P.sessions.relief.restSec + ' sec</button></p>' +
+      '<p class="eyebrow">Easy back routine &middot; <button class="elink" data-act="bkrest" data-v="relief">rest ' + P.sessions.relief.restSec + ' sec</button></p>' +
       '<div class="card" style="padding-top:2px;padding-bottom:2px">' + list("relief") + '</div>' +
       '<div class="fine">Tap a number to change it. Tap a name for how-to, substitutes and video.</div>' +
       (recent.length ? '<p class="eyebrow">Recent</p>' + recent.map(entryHTML).join("") : "");
@@ -2282,12 +2403,16 @@
 
     // ---- everything else ----
     if(act === "tab"){ S.view = el.dataset.v; S.pasteOpen = false; S.openEx = null; render(); window.scrollTo(0, 0); }
-    else if(act === "bklv" || act === "bkgave"){
+    else if(act === "bklv" || act === "bkgave" || act === "bkaleve"){
       const t = todayStr(), days = BK().days, d = days[t] || (days[t] = {});
       if(act === "bklv"){ const v = Number(el.dataset.v); d.lv = d.lv === v ? null : v; }
-      else d.gave = !d.gave;
-      if(d.lv == null && !d.gave) delete days[t];
+      else if(act === "bkaleve") d.aleve = !d.aleve;
+      else { d.gave = !d.gave; if(d.gave && BK().clearedOn >= t) BK().clearedOn = addDays(t, -1); }
+      if(d.lv == null && !d.gave && !d.aleve) delete days[t];
       persist(); render();
+    }
+    else if(act === "bkclear"){
+      if(confirm("Has a doctor checked the leg and said you can train?")){ BK().clearedOn = todayStr(); persist(); render(); }
     }
     else if(act === "prep"){ S.prep = { type: "strength", off: {}, how: null }; render(); window.scrollTo(0, 0); }
     else if(act === "pr"){
@@ -2404,15 +2529,16 @@
       persist(); render();
     }
     else if(act === "nd"){
-      const entry = D.log.find(x => x.id === el.dataset.id), v = el.dataset.v;
-      if(!entry) return;
-      if(v === "ok") entry.nextDay = { ok: true, at: Date.now() };
-      else if(v === "skip") entry.nextDay = { skipped: true, at: Date.now() };
+      const v = el.dataset.v, list = nextDayOpen(el.dataset.date);
+      let nd = { at: Date.now() };
+      if(v === "ok") nd.ok = true;
+      else if(v === "skip") nd.skipped = true;
       else {
         const note = prompt("What's off? Where, and how it feels.", "");
         if(note === null) return;
-        entry.nextDay = { ok: false, note: note.trim(), at: Date.now() };
+        nd.ok = false; nd.note = note.trim();
       }
+      list.forEach(x => { x.nextDay = clone(nd); });
       persist(); render();
     }
     else if(act === "del"){
@@ -2420,13 +2546,9 @@
     }
     else if(act === "day"){
       const kind = el.dataset.kind, wd = Number(el.dataset.wd), days = D.program.days;
-      if(kind === "descent"){
-        days.descent = days.descent.includes(wd) ? [] : [wd];
-      } else {
-        days.strength = days.strength.includes(wd) ? days.strength.filter(d => d !== wd) : days.strength.concat(wd).sort((a, b) => a - b);
-      }
-      if(kind === "strength" && days.descent.includes(wd)) days.descent = [];
-      if(kind === "descent" && days.strength.includes(wd)) days.strength = days.strength.filter(d => d !== wd);
+      const cur = days[kind] || [], was = cur.includes(wd);
+      for(const k of Object.keys(days)) days[k] = days[k].filter(d => d !== wd);      // one session a day
+      if(!was) days[kind] = kind === "descent" ? [wd] : days[kind].concat(wd).sort((a, b) => a - b);
       persist(); render();
     }
   });
